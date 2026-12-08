@@ -1,0 +1,56 @@
+# Unity'nin otomatik ürettiği klasörler (her açılışta yeniden oluşturulur)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Build çıktıları
+/[Bb]uild/
+/[Bb]uilds/
+
+# Asset Store araçları
+/[Aa]ssets/AssetStoreTools*
+
+# Visual Studio / Rider dosyaları
+.vs/
+.idea/
+.vscode/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Unity'nin ürettiği diğer dosyalar
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+mono_crash.*
+crashlytics-build.properties
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Gradle / Android
+.gradle/
+ExportedObj/
+/[Aa]ssets/[Pp]lugins/[Ee]ditor/[Jj]et[Bb]rains*
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+Desktop.ini
