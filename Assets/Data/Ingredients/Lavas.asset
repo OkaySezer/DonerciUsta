@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b19513c53eb284f4b87e30eb98a76686, type: 3}
+  m_Name: Lavas
+  m_EditorClassIdentifier: Assembly-CSharp::Ingredient
+  displayName: "Lava\u015F"
+  icon: {fileID: 21300000, guid: 2ddea42a371cd4742802d7b43381ae21, type: 3}
