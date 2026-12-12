@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// Ustayı gittiği yöne döndürür: yönüne göre doğru resmi gösterir.
-public class PlayerFacing : MonoBehaviour
+// Karakteri (usta ya da müşteri) gittiği yöne döndürür: yönüne göre doğru resmi gösterir.
+public class CharacterFacing : MonoBehaviour
 {
     [SerializeField] private Sprite front;  // ön
     [SerializeField] private Sprite back;   // arka
