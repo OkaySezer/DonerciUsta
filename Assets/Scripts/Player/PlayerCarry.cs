@@ -24,4 +24,11 @@ public class PlayerCarry : MonoBehaviour
         items.Add(ingredient);
         Changed?.Invoke();  // dinleyen varsa haber ver
     }
+
+    // Elindeki her şeyi bırak (çöpe atınca)
+    public void Clear()
+    {
+        items.Clear();
+        Changed?.Invoke();
+    }
 }
