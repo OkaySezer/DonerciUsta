@@ -15,6 +15,7 @@ public class SpriteBaker : EditorWindow
     private const int PixelsPerUnit = 128; // oyundaki 1 birim = 128 piksel
     private const int SuperSample = 4;     // 4 kat büyük çekip küçültürüz, kenarlar pürüzsüz olur
     private const float Padding = 0.05f;   // resmin kenarında bırakılan boşluk
+    private const float SeatHeight = 0.3f; // oturan karakter yerden bu kadar yukarıda (sandalye oturağı)
 
     // Modelin çizilecek bir parçası (örneğin karakterin kafası)
     private struct Part
@@ -26,6 +27,7 @@ public class SpriteBaker : EditorWindow
 
     private GameObject model;
     private bool isCharacter;
+    private bool isSitting;
     private float height = 1.5f;
     private float cameraAngle = 30f;
 
@@ -40,25 +42,29 @@ public class SpriteBaker : EditorWindow
     {
         model = (GameObject)EditorGUILayout.ObjectField("3D Model", model, typeof(GameObject), false);
         isCharacter = EditorGUILayout.Toggle("Karakter mi? (4 yön)", isCharacter);
+        if (isCharacter) isSitting = EditorGUILayout.Toggle("Oturuyor mu?", isSitting);
         height = EditorGUILayout.Slider("Oyundaki boyu", height, 0.1f, 5f);
         cameraAngle = EditorGUILayout.Slider("Kamera açısı", cameraAngle, 20f, 80f);
 
         EditorGUI.BeginDisabledGroup(model == null);
         if (GUILayout.Button("Bake (Resim Çek)", GUILayout.Height(40)))
         {
-            List<string> paths = Bake(model, isCharacter, height, cameraAngle);
+            List<string> paths = Bake(model, isCharacter, height, cameraAngle, isCharacter && isSitting);
             Debug.Log("Resimler kaydedildi: " + string.Join(", ", paths));
             EditorGUIUtility.PingObject(AssetDatabase.LoadAssetAtPath<Object>(paths[0]));
         }
         EditorGUI.EndDisabledGroup();
     }
 
-    public static List<string> Bake(GameObject model, bool isCharacter, float height, float cameraAngle)
+    public static List<string> Bake(GameObject model, bool isCharacter, float height, float cameraAngle, bool isSitting = false)
     {
         // Hangi yönlerden çekeceğiz? (dosya adının sonu, modelin dönüş açısı)
         (string suffix, float yaw)[] views = isCharacter
             ? new[] { ("_on", 180f), ("_arka", 0f), ("_sag", 90f), ("_sol", 270f) }
             : new[] { ("", 180f) };
+
+        // Oturan karakter yana bakarken hafif kameraya döner, yoksa yüzü görünmez
+        if (isSitting) views = new[] { ("_on", 180f), ("_arka", 0f), ("_sag", 125f), ("_sol", 235f) };
 
         // Modeli senin sahnene değil, geçici bir sahneye koyarız
         Scene scene = EditorSceneManager.NewPreviewScene();
@@ -69,11 +75,16 @@ public class SpriteBaker : EditorWindow
             var root = new GameObject("SpriteBakerRoot");
             SceneManager.MoveGameObjectToScene(root, scene);
             GameObject instance = Instantiate(model, root.transform);
-            if (isCharacter) PoseIdle(model, instance);
+            if (isCharacter) Pose(model, instance, "idle");
 
-            // Modeli istenen boya getir
+            // Modeli istenen boya getir (boyu ayakta dururken ölçeriz, oturunca kısalmasın diye)
             float currentHeight = WorldBounds(CollectParts(root, tempMeshes)).size.y;
             root.transform.localScale = Vector3.one * (height / currentHeight);
+            if (isSitting)
+            {
+                Pose(model, instance, "sit");
+                root.transform.position = Vector3.up * SeatHeight;  // sandalyenin oturağına kaldır
+            }
 
             // Her yön için parçaları hazırla ve hepsinin sığdığı ortak bir çerçeve bul
             Quaternion cameraRotation = Quaternion.Euler(cameraAngle, 0f, 0f);
@@ -91,7 +102,7 @@ public class SpriteBaker : EditorWindow
             Directory.CreateDirectory(OutputFolder);
             for (int i = 0; i < views.Length; i++)
             {
-                string path = OutputFolder + "/" + model.name + views[i].suffix + ".png";
+                string path = OutputFolder + "/" + model.name + (isSitting ? "_otur" : "") + views[i].suffix + ".png";
                 Texture2D photo = Render(partsPerView[i], frame, cameraRotation);
                 File.WriteAllBytes(path, photo.EncodeToPNG());
                 DestroyImmediate(photo);
@@ -108,15 +119,15 @@ public class SpriteBaker : EditorWindow
         return paths;
     }
 
-    // Karakteri "idle" (durma) animasyonunun ilk karesine sokar
-    private static void PoseIdle(GameObject model, GameObject instance)
+    // Karakteri bir animasyonun ilk karesine sokar ("idle" = durma, "sit" = oturma)
+    private static void Pose(GameObject model, GameObject instance, string clipName)
     {
-        AnimationClip idle = AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(model))
+        AnimationClip clip = AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(model))
             .OfType<AnimationClip>()
-            .FirstOrDefault(clip => !clip.name.StartsWith("__preview__") && clip.name.EndsWith("idle"));
+            .FirstOrDefault(c => !c.name.StartsWith("__preview__") && c.name.EndsWith(clipName));
 
-        if (idle != null) idle.SampleAnimation(instance, 0f);
-        else Debug.LogWarning(model.name + " modelinde idle animasyonu bulunamadı.");
+        if (clip != null) clip.SampleAnimation(instance, 0f);
+        else Debug.LogWarning(model.name + " modelinde " + clipName + " animasyonu bulunamadı.");
     }
 
     // Modelin bütün parçalarını toplar
