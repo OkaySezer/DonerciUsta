@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ba9bad2b61a42538d6aa9a2c179f4dd, type: 3}
+  m_Name: Usta
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterLook
+  front: {fileID: 21300000, guid: 9521706994c1f3b4b9116304f097a71b, type: 3}
+  back: {fileID: 21300000, guid: 9a13afbde86ee344cbbb8a6c6a97f073, type: 3}
+  right: {fileID: 21300000, guid: 454dadb53591b574c95e8b84e43bc875, type: 3}
+  left: {fileID: 21300000, guid: 335d6d63cc287224ba71c9d28507de43, type: 3}
+  sitRight: {fileID: 0}
+  sitLeft: {fileID: 0}

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ba9bad2b61a42538d6aa9a2c179f4dd, type: 3}
+  m_Name: Sakalli
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterLook
+  front: {fileID: 21300000, guid: b6532d9e2344feb4db737159406b6012, type: 3}
+  back: {fileID: 21300000, guid: 93a6d15757059e145b9bcfee7d1dabb5, type: 3}
+  right: {fileID: 21300000, guid: 6163f7c3b865dde4da27b43ba1c51bbb, type: 3}
+  left: {fileID: 21300000, guid: d213ec38907e1e84c88ebbb008243ac0, type: 3}
+  sitRight: {fileID: 21300000, guid: 486019e76203ccb4cb9dcedac79bb1a8, type: 3}
+  sitLeft: {fileID: 21300000, guid: 107394f96b3654a4295b120b93ee0391, type: 3}

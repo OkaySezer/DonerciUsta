@@ -2162,10 +2162,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b4e87f7d8074d1fe2b9b04dad59ae71, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterFacing
-  front: {fileID: 21300000, guid: b6532d9e2344feb4db737159406b6012, type: 3}
-  back: {fileID: 21300000, guid: 93a6d15757059e145b9bcfee7d1dabb5, type: 3}
-  right: {fileID: 21300000, guid: 6163f7c3b865dde4da27b43ba1c51bbb, type: 3}
-  left: {fileID: 21300000, guid: d213ec38907e1e84c88ebbb008243ac0, type: 3}
+  look: {fileID: 11400000, guid: ebd1c89ed61e41a5a1aa4af42e41b3e5, type: 2}
 --- !u!58 &497451317
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -2287,7 +2284,7 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_SpriteSortPoint: 0
+  m_SpriteSortPoint: 1
 --- !u!4 &497451320
 Transform:
   m_ObjectHideFlags: 0
@@ -2994,10 +2991,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b4e87f7d8074d1fe2b9b04dad59ae71, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterFacing
-  front: {fileID: 21300000, guid: 812580a6adc71bb4b872d6a747d22fbc, type: 3}
-  back: {fileID: 21300000, guid: d0c9eaa480b59a846aca9fecc44c3907, type: 3}
-  right: {fileID: 21300000, guid: 1314a68c6e032cb4fbf4a046267fbf2a, type: 3}
-  left: {fileID: 21300000, guid: 99a7aa64db33ee34aa1d262b40c32f60, type: 3}
+  look: {fileID: 11400000, guid: 126dd47f45bb4d93b15732977aad96c0, type: 2}
 --- !u!58 &654171018
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -3119,7 +3113,7 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_SpriteSortPoint: 0
+  m_SpriteSortPoint: 1
 --- !u!4 &654171021
 Transform:
   m_ObjectHideFlags: 0
@@ -5515,10 +5509,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b4e87f7d8074d1fe2b9b04dad59ae71, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerFacing
-  front: {fileID: 21300000, guid: 9521706994c1f3b4b9116304f097a71b, type: 3}
-  back: {fileID: 21300000, guid: 9a13afbde86ee344cbbb8a6c6a97f073, type: 3}
-  right: {fileID: 21300000, guid: 454dadb53591b574c95e8b84e43bc875, type: 3}
-  left: {fileID: 21300000, guid: 335d6d63cc287224ba71c9d28507de43, type: 3}
+  look: {fileID: 11400000, guid: e1b4320f491d4028a20b3b679863815e, type: 2}
 --- !u!114 &1506302775
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6048,7 +6039,7 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_SpriteSortPoint: 0
+  m_SpriteSortPoint: 1
 --- !u!4 &1774466579
 Transform:
   m_ObjectHideFlags: 0
@@ -6089,10 +6080,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b4e87f7d8074d1fe2b9b04dad59ae71, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterFacing
-  front: {fileID: 21300000, guid: 15f3b4d50106b8a4da9fc7e865833af3, type: 3}
-  back: {fileID: 21300000, guid: 4a06be0b6471c544ea1ed40030a7d044, type: 3}
-  right: {fileID: 21300000, guid: 36e4206edafd4fb4aaf44e151d2ddcf0, type: 3}
-  left: {fileID: 21300000, guid: 829cae5f903357642a409fe3cb2e19a0, type: 3}
+  look: {fileID: 11400000, guid: 357321d7ccfe4109b2a742ad00f7e7cf, type: 2}
 --- !u!58 &1774466583
 CircleCollider2D:
   m_ObjectHideFlags: 0
