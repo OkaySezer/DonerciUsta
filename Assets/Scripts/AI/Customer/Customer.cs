@@ -18,6 +18,7 @@ public class Customer : MonoBehaviour
     private PathFollower follower;
     private CharacterFacing facing;
     private SpriteRenderer sr;
+    private Collider2D body;
     private Seat seat; // bize ayrılan sandalye
 
     // Oturunca durulacak yer: sandalyenin tam üstü, bir tık önü.
@@ -29,6 +30,15 @@ public class Customer : MonoBehaviour
         follower = GetComponent<PathFollower>();
         facing = GetComponent<CharacterFacing>();
         sr = GetComponent<SpriteRenderer>();
+        body = GetComponent<Collider2D>();
+    }
+
+    // Spawner, müşteriyi oluşturur oluşturmaz çağırır.
+    // (Prefab sahnedeki nesneleri tanıyamaz; Grid'i ve görevliyi ona spawner söyler.)
+    public void Setup(AStarPathfinder pathfinder, SeatManager seatManager)
+    {
+        this.pathfinder = pathfinder;
+        this.seatManager = seatManager;
     }
 
     private void OnEnable()  { follower.Arrived += OnArrived; }  // "vardım" haberini dinle
@@ -61,6 +71,10 @@ public class Customer : MonoBehaviour
 
         // Oturma resmine geç: yüzü masaya dönük olsun.
         sr.sprite = seat.FacesRight ? facing.Look.sitRight : facing.Look.sitLeft;
+
+        // Yürürken hayaletti (Trigger), kimseyi itmesin diye.
+        // Oturunca katı olsun: usta içinden geçemesin.
+        body.isTrigger = false;
         Debug.Log(name + " " + seat.transform.parent.name + " masasına oturdu.");
     }
 }
