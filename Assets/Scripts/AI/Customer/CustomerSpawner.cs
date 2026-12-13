@@ -1,14 +1,19 @@
 using UnityEngine;
 
 // "Dükkanın kapısı": belli aralıklarla kapının dışında yeni müşteri oluşturur.
-// Her müşteriye görünüş kartlarından rastgele birini verir.
+// Her müşteriye görünüş kartlarından rastgele birini ve menüden rastgele bir sipariş verir.
+// Müşterilerin ihtiyaç duyduğu dükkan bilgilerini (yol bulucu, görevli, kasa, kapı) de o tutar.
 public class CustomerSpawner : MonoBehaviour
 {
     [SerializeField] private Customer customerPrefab;   // müşteri kalıbı
     [SerializeField] private CharacterLook[] looks;     // müşteri tipleri
     [SerializeField] private Recipe[] menu;             // bu dükkanın menüsü
+
+    [Header("Dükkan")]
     [SerializeField] private AStarPathfinder pathfinder;
     [SerializeField] private SeatManager seatManager;
+    [SerializeField] private Wallet wallet;             // kasa
+    [SerializeField] private Transform door;            // kapının İÇ tarafı (çıkarken buraya yürünür)
 
     [Header("Zamanlama (saniye)")]
     [SerializeField] private float firstDelay = 2f; // oyun başlayınca ilk müşteri
@@ -17,6 +22,13 @@ public class CustomerSpawner : MonoBehaviour
 
     private float timer;
     private int spawnCount;
+
+    // Müşteriler bunları buradan okur.
+    public AStarPathfinder Pathfinder => pathfinder;
+    public SeatManager SeatManager => seatManager;
+    public Wallet Wallet => wallet;
+    public Vector3 DoorPoint => door.position;       // kapının içi
+    public Vector3 OutsidePoint => transform.position; // kapının dışı (doğulan ve kaybolunan yer)
 
     private void Start()
     {
@@ -36,20 +48,26 @@ public class CustomerSpawner : MonoBehaviour
 
     private void Spawn()
     {
-        Customer customer = Instantiate(customerPrefab, transform.position, Quaternion.identity);
+        Customer customer = Instantiate(customerPrefab, OutsidePoint, Quaternion.identity);
         spawnCount++;
         customer.name = "Musteri " + spawnCount; // Hierarchy'de "Musteri 1, 2, 3..." görünsün
+
         Recipe order = menu[Random.Range(0, menu.Length)]; // menüden rastgele bir sipariş
-        customer.Setup(pathfinder, seatManager, order);
+        customer.Setup(this, order);
 
         CharacterLook look = looks[Random.Range(0, looks.Length)];
         customer.GetComponent<CharacterFacing>().SetLook(look);
     }
 
-    // Scene'de kapı noktasını göster.
+    // Scene'de kapının dışını (mor) ve içini (mavi) göster.
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.magenta;
         Gizmos.DrawWireCube(transform.position, new Vector3(0.6f, 0.6f, 0f));
+        if (door != null)
+        {
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawWireCube(door.position, new Vector3(0.6f, 0.6f, 0f));
+        }
     }
 }

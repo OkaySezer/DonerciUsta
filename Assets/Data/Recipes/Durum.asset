@@ -16,3 +16,4 @@ MonoBehaviour:
   ingredients:
   - {fileID: 11400000, guid: c8d808f0f9517b04ebca1f03268627c6, type: 2}
   - {fileID: 11400000, guid: 99b4c504d5536a141ab6b0d100bcdfe0, type: 2}
+  price: 60

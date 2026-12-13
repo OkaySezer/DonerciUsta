@@ -1,29 +1,33 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Oturan müşterinin beyni.
-// Şimdilik: boş sandalye iste → oraya yürü → otur → siparişini balonda göster → yemeğini teslim al.
-// Bekleme (sabır), yeme süresi, ödeme ve çıkış sonraki adımlarda eklenecek.
+// Oturan müşterinin beyni: basit bir durum makinesi (state machine).
+//
+//   WalkingToSeat ──vardı──▶ Seated ──doğru yemek──▶ Eating ──süre bitti, ödedi──▶ Leaving ──kapıdan çıktı──▶ (yok olur)
+//
+// Her an tek bir durumdadır; ne yapacağına o duruma bakarak karar verir.
+// Sabır (bekleme süresi) sonraki adımda eklenecek.
 //
 // IInteractable: usta tezgahlarla nasıl etkileşiyorsa müşteriyle de öyle (E tuşu) etkileşir.
 [RequireComponent(typeof(PathFollower))]
 [RequireComponent(typeof(CharacterFacing))]
 public class Customer : MonoBehaviour, IInteractable
 {
-    public enum State { WalkingToSeat, Seated, Eating, NoSeat }
+    public enum State { WalkingToSeat, Seated, Eating, Leaving }
 
-    [SerializeField] private AStarPathfinder pathfinder; // yol bulucu (Grid üzerinde)
-    [SerializeField] private SeatManager seatManager;    // kat görevlisi
+    [SerializeField] private float eatTime = 5f; // yemeği kaç saniyede bitirir
 
     public State CurrentState { get; private set; }
     public Recipe Order { get; private set; } // ne istiyor?
 
+    private CustomerSpawner shop; // dükkan bilgileri (yol bulucu, görevli, kasa, kapı)
     private PathFollower follower;
     private CharacterFacing facing;
     private SpriteRenderer sr;
     private Collider2D body;
     private OrderBubble bubble;
-    private Seat seat; // bize ayrılan sandalye
+    private Seat seat;            // bize ayrılan sandalye
+    private float eatTimer;
 
     // Oturunca durulacak yer: sandalyenin tam üstü, bir tık önü.
     // (Ayak hizası sandalyeden azıcık aşağıda olunca sandalyenin ÖNÜNE çizilir.)
@@ -39,12 +43,10 @@ public class Customer : MonoBehaviour, IInteractable
     }
 
     // Spawner, müşteriyi oluşturur oluşturmaz çağırır.
-    // (Prefab sahnedeki nesneleri tanıyamaz; Grid'i ve görevliyi ona spawner söyler.)
-    // Ne sipariş edeceğine de spawner menüden karar verir.
-    public void Setup(AStarPathfinder pathfinder, SeatManager seatManager, Recipe order)
+    // (Prefab sahnedeki nesneleri tanıyamaz; dükkanın bilgilerini ona spawner verir.)
+    public void Setup(CustomerSpawner shop, Recipe order)
     {
-        this.pathfinder = pathfinder;
-        this.seatManager = seatManager;
+        this.shop = shop;
         Order = order;
     }
 
@@ -54,16 +56,16 @@ public class Customer : MonoBehaviour, IInteractable
     private void Start()
     {
         // 1) Görevliden boş sandalye iste.
-        seat = seatManager.ReserveFreeSeat();
+        seat = shop.SeatManager.ReserveFreeSeat();
         if (seat == null)
         {
-            CurrentState = State.NoSeat;
-            Debug.Log(name + ": boş yer yok.");
+            Debug.Log(name + ": boş yer yok, gidiyor.");
+            Destroy(gameObject); // daha kapıdan girmeden vazgeçti
             return;
         }
 
         // 2) A*'a sandalyenin karesine giden yolu sor.
-        List<Vector3> path = pathfinder.FindPath(transform.position, seat.transform.position);
+        List<Vector3> path = shop.Pathfinder.FindPath(transform.position, seat.transform.position);
 
         // 3) A* karenin ORTASINA kadar götürür; son adım olarak sandalyenin tam üstünü ekle.
         if (path != null) path.Add(SitPosition);
@@ -72,7 +74,27 @@ public class Customer : MonoBehaviour, IInteractable
         follower.Follow(path);
     }
 
+    private void Update()
+    {
+        if (CurrentState == State.Eating)
+        {
+            eatTimer -= Time.deltaTime;
+            if (eatTimer <= 0f)
+            {
+                shop.Wallet.Add(Order.Price); // yemeğin parasını öde
+                Leave();
+            }
+        }
+    }
+
+    // PathFollower "vardım" dediğinde: nereye vardığımız durumumuza bağlı.
     private void OnArrived()
+    {
+        if (CurrentState == State.WalkingToSeat) SitDown();
+        else if (CurrentState == State.Leaving) Destroy(gameObject); // kapıdan çıktı, sahneden silinir
+    }
+
+    private void SitDown()
     {
         CurrentState = State.Seated;
 
@@ -86,6 +108,20 @@ public class Customer : MonoBehaviour, IInteractable
         // Siparişini başının üstünde göster.
         bubble.Show(Order);
         Debug.Log(name + " " + seat.transform.parent.name + " masasına oturdu.");
+    }
+
+    private void Leave()
+    {
+        CurrentState = State.Leaving;
+
+        seat.Release();        // sandalye boşaldı, yeni müşteri oturabilir
+        body.isTrigger = true; // yürürken yine hayalet
+
+        // Kapının içine kadar A* ile yürü, sonra son adımda dışarı çık.
+        List<Vector3> path = shop.Pathfinder.FindPath(transform.position, shop.DoorPoint);
+        if (path != null) path.Add(shop.OutsidePoint);
+        follower.Follow(path);
+        Debug.Log(name + " kalktı, çıkıyor.");
     }
 
     // ---------- Teslim (E tuşu) ----------
@@ -110,6 +146,7 @@ public class Customer : MonoBehaviour, IInteractable
         carry.Clear();          // ustanın eli boşalır
         bubble.Hide();          // balon kaybolur
         CurrentState = State.Eating;
+        eatTimer = eatTime;     // yemek süresi başlar
         Debug.Log(name + " siparişini aldı, yiyor.");
     }
 

@@ -9,7 +9,9 @@ public class Recipe : ScriptableObject
 {
     [SerializeField] private string displayName;              // menüdeki adı
     [SerializeField] private List<Ingredient> ingredients;    // malzemeler (elde birleşme sırasıyla)
+    [SerializeField] private int price;                       // fiyatı (₺)
 
     public string DisplayName => displayName;
     public IReadOnlyList<Ingredient> Ingredients => ingredients;
+    public int Price => price;
 }
