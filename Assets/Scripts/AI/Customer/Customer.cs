@@ -2,13 +2,15 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Oturan müşterinin beyni.
-// Şimdilik: boş sandalye iste → oraya yürü → otur → siparişini balonda göster.
-// Bekleme (sabır), teslim, yeme, ödeme durumları sonraki adımlarda eklenecek.
+// Şimdilik: boş sandalye iste → oraya yürü → otur → siparişini balonda göster → yemeğini teslim al.
+// Bekleme (sabır), yeme süresi, ödeme ve çıkış sonraki adımlarda eklenecek.
+//
+// IInteractable: usta tezgahlarla nasıl etkileşiyorsa müşteriyle de öyle (E tuşu) etkileşir.
 [RequireComponent(typeof(PathFollower))]
 [RequireComponent(typeof(CharacterFacing))]
-public class Customer : MonoBehaviour
+public class Customer : MonoBehaviour, IInteractable
 {
-    public enum State { WalkingToSeat, Seated, NoSeat }
+    public enum State { WalkingToSeat, Seated, Eating, NoSeat }
 
     [SerializeField] private AStarPathfinder pathfinder; // yol bulucu (Grid üzerinde)
     [SerializeField] private SeatManager seatManager;    // kat görevlisi
@@ -84,5 +86,42 @@ public class Customer : MonoBehaviour
         // Siparişini başının üstünde göster.
         bubble.Show(Order);
         Debug.Log(name + " " + seat.transform.parent.name + " masasına oturdu.");
+    }
+
+    // ---------- Teslim (E tuşu) ----------
+
+    public float HoldTime => 0f; // tek basış yeter
+
+    // Sadece oturup siparişini bekliyorsa ve ustanın elinde bir şey varsa teslim alınabilir.
+    public bool CanInteract(PlayerCarry carry)
+    {
+        return CurrentState == State.Seated && carry.Items.Count > 0;
+    }
+
+    public void Interact(PlayerCarry carry)
+    {
+        if (!IsCorrectOrder(carry))
+        {
+            // Yanlış sipariş: müşteri almaz. (Sabır çubuğu gelince sabrı da azalacak.)
+            Debug.Log(name + ": Bu benim siparişim değil!");
+            return;
+        }
+
+        carry.Clear();          // ustanın eli boşalır
+        bubble.Hide();          // balon kaybolur
+        CurrentState = State.Eating;
+        Debug.Log(name + " siparişini aldı, yiyor.");
+    }
+
+    // Ustanın elindeki, siparişle aynı mı? Sıraya bakmaz, malzemelere bakar.
+    private bool IsCorrectOrder(PlayerCarry carry)
+    {
+        if (carry.Items.Count != Order.Ingredients.Count) return false; // eksik ya da fazla var
+
+        foreach (Ingredient ingredient in Order.Ingredients)
+        {
+            if (!carry.Has(ingredient)) return false; // istenen bir malzeme elde yok
+        }
+        return true;
     }
 }
