@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Oturan müşterinin beyni.
-// Şimdilik: boş sandalye iste → oraya yürü → otur.
-// Sipariş, bekleme, yeme, ödeme durumları sonraki adımlarda eklenecek.
+// Şimdilik: boş sandalye iste → oraya yürü → otur → siparişini balonda göster.
+// Bekleme (sabır), teslim, yeme, ödeme durumları sonraki adımlarda eklenecek.
 [RequireComponent(typeof(PathFollower))]
 [RequireComponent(typeof(CharacterFacing))]
 public class Customer : MonoBehaviour
@@ -14,11 +14,13 @@ public class Customer : MonoBehaviour
     [SerializeField] private SeatManager seatManager;    // kat görevlisi
 
     public State CurrentState { get; private set; }
+    public Recipe Order { get; private set; } // ne istiyor?
 
     private PathFollower follower;
     private CharacterFacing facing;
     private SpriteRenderer sr;
     private Collider2D body;
+    private OrderBubble bubble;
     private Seat seat; // bize ayrılan sandalye
 
     // Oturunca durulacak yer: sandalyenin tam üstü, bir tık önü.
@@ -31,14 +33,17 @@ public class Customer : MonoBehaviour
         facing = GetComponent<CharacterFacing>();
         sr = GetComponent<SpriteRenderer>();
         body = GetComponent<Collider2D>();
+        bubble = GetComponentInChildren<OrderBubble>(); // balon müşterinin içinde (çocuğu)
     }
 
     // Spawner, müşteriyi oluşturur oluşturmaz çağırır.
     // (Prefab sahnedeki nesneleri tanıyamaz; Grid'i ve görevliyi ona spawner söyler.)
-    public void Setup(AStarPathfinder pathfinder, SeatManager seatManager)
+    // Ne sipariş edeceğine de spawner menüden karar verir.
+    public void Setup(AStarPathfinder pathfinder, SeatManager seatManager, Recipe order)
     {
         this.pathfinder = pathfinder;
         this.seatManager = seatManager;
+        Order = order;
     }
 
     private void OnEnable()  { follower.Arrived += OnArrived; }  // "vardım" haberini dinle
@@ -75,6 +80,9 @@ public class Customer : MonoBehaviour
         // Yürürken hayaletti (Trigger), kimseyi itmesin diye.
         // Oturunca katı olsun: usta içinden geçemesin.
         body.isTrigger = false;
+
+        // Siparişini başının üstünde göster.
+        bubble.Show(Order);
         Debug.Log(name + " " + seat.transform.parent.name + " masasına oturdu.");
     }
 }

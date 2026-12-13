@@ -4136,6 +4136,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 357321d7ccfe4109b2a742ad00f7e7cf, type: 2}
   - {fileID: 11400000, guid: 126dd47f45bb4d93b15732977aad96c0, type: 2}
   - {fileID: 11400000, guid: ebd1c89ed61e41a5a1aa4af42e41b3e5, type: 2}
+  menu:
+  - {fileID: 11400000, guid: ec66d1aadae704b4ab1283e7f366e335, type: 2}
+  - {fileID: 11400000, guid: a71fa3f4bf1a84247a87e176e838c4a6, type: 2}
   pathfinder: {fileID: 422578794}
   seatManager: {fileID: 313188923}
   firstDelay: 2

@@ -6,6 +6,7 @@ public class CustomerSpawner : MonoBehaviour
 {
     [SerializeField] private Customer customerPrefab;   // müşteri kalıbı
     [SerializeField] private CharacterLook[] looks;     // müşteri tipleri
+    [SerializeField] private Recipe[] menu;             // bu dükkanın menüsü
     [SerializeField] private AStarPathfinder pathfinder;
     [SerializeField] private SeatManager seatManager;
 
@@ -38,7 +39,8 @@ public class CustomerSpawner : MonoBehaviour
         Customer customer = Instantiate(customerPrefab, transform.position, Quaternion.identity);
         spawnCount++;
         customer.name = "Musteri " + spawnCount; // Hierarchy'de "Musteri 1, 2, 3..." görünsün
-        customer.Setup(pathfinder, seatManager);
+        Recipe order = menu[Random.Range(0, menu.Length)]; // menüden rastgele bir sipariş
+        customer.Setup(pathfinder, seatManager, order);
 
         CharacterLook look = looks[Random.Range(0, looks.Length)];
         customer.GetComponent<CharacterFacing>().SetLook(look);

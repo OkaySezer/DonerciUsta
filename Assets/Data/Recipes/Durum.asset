@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632918e5d0e04c73acb133aa9e9b8b48, type: 3}
+  m_Name: Durum
+  m_EditorClassIdentifier: Assembly-CSharp::Recipe
+  displayName: "D\xFCr\xFCm"
+  ingredients:
+  - {fileID: 11400000, guid: c8d808f0f9517b04ebca1f03268627c6, type: 2}
+  - {fileID: 11400000, guid: 99b4c504d5536a141ab6b0d100bcdfe0, type: 2}
