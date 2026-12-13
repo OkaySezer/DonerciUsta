@@ -52,16 +52,19 @@ public class PathFollower : MonoBehaviour
 
         if (toTarget.magnitude <= step)
         {
-            // Noktaya bu adımda varıyoruz: tam üstüne gelecek kadar hızlan,
-            // sonra sıradaki noktayı hedefle.
-            rb.linearVelocity = toTarget / Time.fixedDeltaTime;
             index++;
 
             if (index >= path.Count)
             {
-                path = null;
+                // Son nokta: tam üstüne koy ve DUR. (Hızı sıfırlamazsak kaymaya devam eder.)
+                rb.position = target;
+                Stop();
                 Arrived?.Invoke();
+                return;
             }
+
+            // Ara nokta: bu adımda tam üstüne gelecek kadar hızlan, sonra sıradakini hedefle.
+            rb.linearVelocity = toTarget / Time.fixedDeltaTime;
             return;
         }
 
