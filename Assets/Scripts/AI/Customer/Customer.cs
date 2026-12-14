@@ -4,9 +4,10 @@ using UnityEngine;
 // Oturan müşterinin beyni: basit bir durum makinesi (state machine).
 //
 //   WalkingToSeat ──vardı──▶ Seated ──doğru yemek──▶ Eating ──süre bitti, ödedi──▶ Leaving ──kapıdan çıktı──▶ (yok olur)
+//                              │
+//                              └──sabrı bitti (ödemeden)──▶ Leaving
 //
 // Her an tek bir durumdadır; ne yapacağına o duruma bakarak karar verir.
-// Sabır (bekleme süresi) sonraki adımda eklenecek.
 //
 // IInteractable: usta tezgahlarla nasıl etkileşiyorsa müşteriyle de öyle (E tuşu) etkileşir.
 [RequireComponent(typeof(PathFollower))]
@@ -15,10 +16,20 @@ public class Customer : MonoBehaviour, IInteractable
 {
     public enum State { WalkingToSeat, Seated, Eating, Leaving }
 
-    [SerializeField] private float eatTime = 5f; // yemeği kaç saniyede bitirir
+    [SerializeField] private float eatTime = 5f;            // yemeği kaç saniyede bitirir
+
+    [Header("Sabır")]
+    [SerializeField] private float patienceTime = 40f;      // oturduktan sonra en çok kaç saniye bekler
+    [SerializeField, Range(0f, 1f)]
+    private float wrongOrderPenalty = 0.25f;                // yanlış siparişte sabrın ne kadarı gider
+
+    [Header("Bahşiş")]
+    [SerializeField] private int bigTip = 20;               // sabır yeşil bölgedeyken teslim
+    [SerializeField] private int smallTip = 10;             // sabır sarı bölgedeyken teslim
 
     public State CurrentState { get; private set; }
     public Recipe Order { get; private set; } // ne istiyor?
+    public float Patience { get; private set; } // 1 = sabır dolu, 0 = sabır bitti
 
     private CustomerSpawner shop; // dükkan bilgileri (yol bulucu, görevli, kasa, kapı)
     private PathFollower follower;
@@ -26,8 +37,10 @@ public class Customer : MonoBehaviour, IInteractable
     private SpriteRenderer sr;
     private Collider2D body;
     private OrderBubble bubble;
+    private PatienceBar patienceBar;
     private Seat seat;            // bize ayrılan sandalye
     private float eatTimer;
+    private int payment;          // yemek bitince ödeyeceği para (fiyat + bahşiş)
 
     // Oturunca durulacak yer: sandalyenin tam üstü, bir tık önü.
     // (Ayak hizası sandalyeden azıcık aşağıda olunca sandalyenin ÖNÜNE çizilir.)
@@ -39,7 +52,8 @@ public class Customer : MonoBehaviour, IInteractable
         facing = GetComponent<CharacterFacing>();
         sr = GetComponent<SpriteRenderer>();
         body = GetComponent<Collider2D>();
-        bubble = GetComponentInChildren<OrderBubble>(); // balon müşterinin içinde (çocuğu)
+        bubble = GetComponentInChildren<OrderBubble>(true);         // balon müşterinin içinde (çocuğu)
+        patienceBar = GetComponentInChildren<PatienceBar>(true);    // çubuk da balonun içinde
     }
 
     // Spawner, müşteriyi oluşturur oluşturmaz çağırır.
@@ -76,14 +90,21 @@ public class Customer : MonoBehaviour, IInteractable
 
     private void Update()
     {
-        if (CurrentState == State.Eating)
+        switch (CurrentState)
         {
-            eatTimer -= Time.deltaTime;
-            if (eatTimer <= 0f)
-            {
-                shop.Wallet.Add(Order.Price); // yemeğin parasını öde
-                Leave();
-            }
+            case State.Seated:
+                // Beklerken sabır yavaş yavaş azalır.
+                ChangePatience(-Time.deltaTime / patienceTime);
+                break;
+
+            case State.Eating:
+                eatTimer -= Time.deltaTime;
+                if (eatTimer <= 0f)
+                {
+                    shop.Wallet.Add(payment); // yemeğin parasını (ve bahşişi) öde
+                    Leave();
+                }
+                break;
         }
     }
 
@@ -105,9 +126,25 @@ public class Customer : MonoBehaviour, IInteractable
         // Oturunca katı olsun: usta içinden geçemesin.
         body.isTrigger = false;
 
-        // Siparişini başının üstünde göster.
+        // Siparişini başının üstünde göster, sabır dolu başlasın.
         bubble.Show(Order);
+        Patience = 1f;
+        patienceBar.Set(Patience);
         Debug.Log(name + " " + seat.transform.parent.name + " masasına oturdu.");
+    }
+
+    // Sabrı artır/azalt (amount eksi ise azalır). Biterse müşteri sinirlenip gider.
+    private void ChangePatience(float amount)
+    {
+        Patience = Mathf.Clamp01(Patience + amount);
+        patienceBar.Set(Patience);
+
+        if (Patience <= 0f)
+        {
+            Debug.Log(name + " çok bekledi, sinirlenip ödemeden gidiyor!");
+            bubble.Hide();
+            Leave();
+        }
     }
 
     private void Leave()
@@ -124,6 +161,14 @@ public class Customer : MonoBehaviour, IInteractable
         Debug.Log(name + " kalktı, çıkıyor.");
     }
 
+    // Sabır ne kadar kaldıysa o kadar bahşiş: yeşil bölge büyük, sarı küçük, kırmızı yok.
+    private int CalculateTip()
+    {
+        if (Patience > 2f / 3f) return bigTip;
+        if (Patience > 1f / 3f) return smallTip;
+        return 0;
+    }
+
     // ---------- Teslim (E tuşu) ----------
 
     public float HoldTime => 0f; // tek basış yeter
@@ -138,16 +183,20 @@ public class Customer : MonoBehaviour, IInteractable
     {
         if (!IsCorrectOrder(carry))
         {
-            // Yanlış sipariş: müşteri almaz. (Sabır çubuğu gelince sabrı da azalacak.)
+            // Yanlış sipariş: müşteri almaz ve sabrı bir parça birden düşer.
             Debug.Log(name + ": Bu benim siparişim değil!");
+            ChangePatience(-wrongOrderPenalty);
             return;
         }
 
+        int tip = CalculateTip();
+        payment = Order.Price + tip; // parayı yemeği bitirince öder
+
         carry.Clear();          // ustanın eli boşalır
-        bubble.Hide();          // balon kaybolur
+        bubble.Hide();          // balon (ve sabır çubuğu) kaybolur
         CurrentState = State.Eating;
         eatTimer = eatTime;     // yemek süresi başlar
-        Debug.Log(name + " siparişini aldı, yiyor.");
+        Debug.Log(name + " siparişini aldı, yiyor. (bahşiş: " + tip + ")");
     }
 
     // Ustanın elindeki, siparişle aynı mı? Sıraya bakmaz, malzemelere bakar.
