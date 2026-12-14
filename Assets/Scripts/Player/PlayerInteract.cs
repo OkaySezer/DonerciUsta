@@ -74,7 +74,8 @@ public class PlayerInteract : MonoBehaviour
         }
     }
 
-    // Ustanın çevresindeki en yakın tezgahı bulur
+    // Ustanın çevresindeki, şu an kullanılabilen en yakın tezgahı bulur.
+    // (Örn. elinde yemek varken: kirli masayı değil, yanındaki müşteriyi seçer.)
     private IInteractable FindNearest()
     {
         IInteractable nearest = null;
@@ -83,6 +84,7 @@ public class PlayerInteract : MonoBehaviour
         foreach (Collider2D hit in Physics2D.OverlapCircleAll(transform.position, reach))
         {
             if (!hit.TryGetComponent(out IInteractable interactable)) continue;  // tezgah değilse geç
+            if (!interactable.CanInteract(carry)) continue;                       // şu an kullanılamıyorsa geç
 
             float distance = Vector2.Distance(transform.position, hit.ClosestPoint(transform.position));
             if (distance < nearestDistance)

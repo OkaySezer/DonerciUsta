@@ -4603,6 +4603,7 @@ GameObject:
   - component: {fileID: 1406156793}
   - component: {fileID: 1406156792}
   - component: {fileID: 1406156791}
+  - component: {fileID: 1406156794}
   m_Layer: 0
   m_Name: Table (2)
   m_TagString: Untagged
@@ -4732,6 +4733,21 @@ Transform:
   - {fileID: 1662159075}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1406156794
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1406156790}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0b44c19b1ab4f34be31eb1164cbe996, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Table
+  dirtyPlate: {fileID: 21300000, guid: aa56a99739bcf2d4b91f405d732fbb92, type: 3}
+  cleanTime: 1.5
+  plateSideOffset: 0.45
 --- !u!1 &1436214578
 GameObject:
   m_ObjectHideFlags: 0
@@ -5051,6 +5067,7 @@ GameObject:
   - component: {fileID: 1450628681}
   - component: {fileID: 1450628680}
   - component: {fileID: 1450628679}
+  - component: {fileID: 1450628682}
   m_Layer: 0
   m_Name: Table
   m_TagString: Untagged
@@ -5180,6 +5197,21 @@ Transform:
   - {fileID: 618643828}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1450628682
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1450628678}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0b44c19b1ab4f34be31eb1164cbe996, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Table
+  dirtyPlate: {fileID: 21300000, guid: aa56a99739bcf2d4b91f405d732fbb92, type: 3}
+  cleanTime: 1.5
+  plateSideOffset: 0.45
 --- !u!1 &1474852081
 GameObject:
   m_ObjectHideFlags: 0
@@ -5693,6 +5725,7 @@ GameObject:
   - component: {fileID: 1683267187}
   - component: {fileID: 1683267186}
   - component: {fileID: 1683267185}
+  - component: {fileID: 1683267188}
   m_Layer: 0
   m_Name: Table (1)
   m_TagString: Untagged
@@ -5822,6 +5855,21 @@ Transform:
   - {fileID: 917058180}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1683267188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1683267184}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0b44c19b1ab4f34be31eb1164cbe996, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Table
+  dirtyPlate: {fileID: 21300000, guid: aa56a99739bcf2d4b91f405d732fbb92, type: 3}
+  cleanTime: 1.5
+  plateSideOffset: 0.45
 --- !u!1 &1689795593
 GameObject:
   m_ObjectHideFlags: 0

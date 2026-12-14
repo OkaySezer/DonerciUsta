@@ -3,7 +3,7 @@ using UnityEngine;
 
 // Oturan müşterinin beyni: basit bir durum makinesi (state machine).
 //
-//   WalkingToSeat ──vardı──▶ Seated ──doğru yemek──▶ Eating ──süre bitti, ödedi──▶ Leaving ──kapıdan çıktı──▶ (yok olur)
+//   WalkingToSeat ──vardı──▶ Seated ──doğru yemek──▶ Eating ──süre bitti, ödedi, tabak kirli──▶ Leaving ──kapıdan çıktı──▶ (yok olur)
 //                              │
 //                              └──sabrı bitti (ödemeden)──▶ Leaving
 //
@@ -102,6 +102,7 @@ public class Customer : MonoBehaviour, IInteractable
                 if (eatTimer <= 0f)
                 {
                     shop.Wallet.Add(payment); // yemeğin parasını (ve bahşişi) öde
+                    seat.MakeDirty();         // masada kirli tabağını bırakır
                     Leave();
                 }
                 break;
