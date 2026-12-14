@@ -61,6 +61,24 @@ public class GridManager : MonoBehaviour
         return floor.GetCellCenterWorld(cell);
     }
 
+    // Bir noktanın çevresinde (range kadar uzağa kadar) rastgele yürünebilir bir kare bulur.
+    // Garson gezinirken nereye gideceğini buradan seçer.
+    public bool TryGetRandomWalkable(Vector3 around, float range, out Vector3 position)
+    {
+        for (int i = 0; i < 20; i++) // 20 deneme: çoğu zaman ilk birkaçında bulur
+        {
+            Vector3 candidate = around + (Vector3)(Random.insideUnitCircle * range);
+            Vector3Int cell = WorldToCell(candidate);
+            if (IsWalkable(cell))
+            {
+                position = CellToWorld(cell);
+                return true;
+            }
+        }
+        position = around;
+        return false;
+    }
+
     // Grid seçiliyken Scene penceresinde engelli kareleri kırmızı gösterir
     private void OnDrawGizmosSelected()
     {

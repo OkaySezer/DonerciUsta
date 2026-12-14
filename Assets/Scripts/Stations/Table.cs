@@ -11,8 +11,12 @@ public class Table : MonoBehaviour, IInteractable
 
     private readonly Dictionary<Seat, GameObject> plates = new Dictionary<Seat, GameObject>();
 
+    public Collider2D Collider { get; private set; } // garson masayı bununla "görür"
+
     private void Awake()
     {
+        Collider = GetComponent<Collider2D>();
+
         // Her sandalye için masanın üstüne bir tabak koy (başta gizli).
         foreach (Seat seat in GetComponentsInChildren<Seat>())
         {
@@ -70,6 +74,14 @@ public class Table : MonoBehaviour, IInteractable
         foreach (Seat seat in plates.Keys)
             if (seat.IsDirty) return true;
         return false;
+    }
+
+    // Kirli tabağı olan ilk sandalye (garson temizlemek için oraya yürür). Yoksa null.
+    public Seat GetDirtySeat()
+    {
+        foreach (Seat seat in plates.Keys)
+            if (seat.IsDirty) return seat;
+        return null;
     }
 
     public void CleanAll()
