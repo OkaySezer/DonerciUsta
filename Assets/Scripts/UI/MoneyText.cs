@@ -28,6 +28,6 @@ public class MoneyText : MonoBehaviour
 
     private void Show(int money)
     {
-        label.text = money + " TL";
+        label.text = money.ToString(); // para birimini yanındaki coin gösteriyor
     }
 }
