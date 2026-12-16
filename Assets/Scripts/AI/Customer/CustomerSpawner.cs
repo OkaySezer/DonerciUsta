@@ -2,7 +2,7 @@ using UnityEngine;
 
 // "Dükkanın kapısı": belli aralıklarla kapının dışında yeni müşteri oluşturur.
 // Her müşteriye görünüş kartlarından rastgele birini ve menüden rastgele bir sipariş verir.
-// Müşterilerin ihtiyaç duyduğu dükkan bilgilerini (yol bulucu, görevli, kasa, kapı) de o tutar.
+// Müşterilerin ihtiyaç duyduğu dükkan bilgilerini (yol bulucu, görevli, kasa, itibar, kapı) de o tutar.
 public class CustomerSpawner : MonoBehaviour
 {
     [SerializeField] private Customer customerPrefab;   // müşteri kalıbı
@@ -13,6 +13,7 @@ public class CustomerSpawner : MonoBehaviour
     [SerializeField] private AStarPathfinder pathfinder;
     [SerializeField] private SeatManager seatManager;
     [SerializeField] private Wallet wallet;             // kasa
+    [SerializeField] private Reputation reputation;     // dükkanın yıldızları
     [SerializeField] private Transform door;            // kapının İÇ tarafı (çıkarken buraya yürünür)
 
     [Header("Zamanlama (saniye)")]
@@ -27,6 +28,7 @@ public class CustomerSpawner : MonoBehaviour
     public AStarPathfinder Pathfinder => pathfinder;
     public SeatManager SeatManager => seatManager;
     public Wallet Wallet => wallet;
+    public Reputation Reputation => reputation;
     public Vector3 DoorPoint => door.position;       // kapının içi
     public Vector3 OutsidePoint => transform.position; // kapının dışı (doğulan ve kaybolunan yer)
 

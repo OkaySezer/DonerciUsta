@@ -6,7 +6,8 @@ using UnityEngine;
 // Bir TextMeshPro yazısının üstüne eklenir.
 public class MoneyText : MonoBehaviour
 {
-    [SerializeField] private Wallet wallet; // hangi kasayı gösteriyoruz
+    [SerializeField] private Wallet wallet;   // hangi kasayı gösteriyoruz
+    [SerializeField] private DayConfig day;   // günün hedefi (boşsa sadece para yazılır)
 
     private TMP_Text label;
 
@@ -28,6 +29,7 @@ public class MoneyText : MonoBehaviour
 
     private void Show(int money)
     {
-        label.text = money.ToString(); // para birimini yanındaki coin gösteriyor
+        // Para birimini yanındaki coin gösteriyor. Hedef varsa "340 / 500" gibi yaz.
+        label.text = day == null ? money.ToString() : $"{money} <size=70%>/ {day.MoneyGoal}</size>";
     }
 }

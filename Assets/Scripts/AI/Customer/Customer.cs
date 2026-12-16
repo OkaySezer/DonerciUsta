@@ -31,7 +31,7 @@ public class Customer : MonoBehaviour, IInteractable
     public Recipe Order { get; private set; } // ne istiyor?
     public float Patience { get; private set; } // 1 = sabır dolu, 0 = sabır bitti
 
-    private CustomerSpawner shop; // dükkan bilgileri (yol bulucu, görevli, kasa, kapı)
+    private CustomerSpawner shop; // dükkan bilgileri (yol bulucu, görevli, kasa, itibar, kapı)
     private PathFollower follower;
     private CharacterFacing facing;
     private SpriteRenderer sr;
@@ -143,6 +143,7 @@ public class Customer : MonoBehaviour, IInteractable
         if (Patience <= 0f)
         {
             Debug.Log(name + " çok bekledi, sinirlenip ödemeden gidiyor!");
+            shop.Reputation.LoseStar(); // dükkanın itibarı düşer
             bubble.Hide();
             Leave();
         }
