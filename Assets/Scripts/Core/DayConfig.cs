@@ -12,10 +12,13 @@ public class DayConfig : ScriptableObject
     [SerializeField] private int moneyGoal = 500;    // günü geçmek için gereken kazanç
     [SerializeField] private int startStars = 5;     // başlangıç itibarı
 
+    [SerializeField] private float thiefInterval = 0f; // kaç saniyede bir hırsız gelir (0 = bu gün gelmez)
+
     public string DisplayName => displayName;
     public float Duration => duration;
     public int OpenHour => openHour;
     public int CloseHour => closeHour;
     public int MoneyGoal => moneyGoal;
     public int StartStars => startStars;
+    public float ThiefInterval => thiefInterval;
 }

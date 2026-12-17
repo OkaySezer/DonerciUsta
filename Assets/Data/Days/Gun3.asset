@@ -18,3 +18,4 @@ MonoBehaviour:
   closeHour: 22
   moneyGoal: 1000
   startStars: 5
+  thiefInterval: 28

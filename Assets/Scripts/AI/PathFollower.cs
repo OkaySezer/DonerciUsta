@@ -23,6 +23,9 @@ public class PathFollower : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
     }
 
+    // Yürüme hızını değiştir (hırsız kaçarken hızlanır).
+    public void SetSpeed(float newSpeed) { speed = newSpeed; }
+
     // Yeni bir yol ver ve yürümeye başla.
     public void Follow(List<Vector3> newPath)
     {

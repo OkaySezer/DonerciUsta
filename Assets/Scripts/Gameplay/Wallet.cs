@@ -15,4 +15,14 @@ public class Wallet : MonoBehaviour
         Changed?.Invoke(Money);
         Debug.Log($"Kasa: +{amount} ₺  (toplam {Money} ₺)");
     }
+
+    // Kasadan para al (hırsız). Kasada o kadar yoksa olanı verir. Gerçekten alınan miktarı döner.
+    public int Take(int amount)
+    {
+        int taken = Mathf.Min(amount, Money);
+        Money -= taken;
+        Changed?.Invoke(Money);
+        Debug.Log($"Kasa: -{taken} ₺  (toplam {Money} ₺)");
+        return taken;
+    }
 }
