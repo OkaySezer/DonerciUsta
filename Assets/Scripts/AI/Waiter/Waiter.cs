@@ -23,6 +23,11 @@ public class Waiter : MonoBehaviour
     [SerializeField] private float cleanTime = 3f;        // bir masayı kaç saniyede temizler
     [SerializeField] private float lookInterval = 0.25f;  // kaç saniyede bir etrafına bakar
 
+    [Header("Güçlendirmeler")]
+    [SerializeField] private Upgrade cleanUpgrade;        // "Çabuk Eller": temizleme süresi kısalır
+    [SerializeField] private Upgrade sightUpgrade;        // "Keskin Göz": daha uzağı görür
+    [SerializeField] private Upgrade speedUpgrade;        // "Patenli Garson": daha hızlı yürür
+
     public State CurrentState { get; private set; }
 
     private PathFollower follower;
@@ -50,6 +55,11 @@ public class Waiter : MonoBehaviour
 
     private void Start()
     {
+        // Güçlendirmeler günler arasında alınır, o yüzden gün başında bir kere uygulamak yeter.
+        cleanTime *= cleanUpgrade.Multiplier;
+        eyes.SetRange(eyes.Range * sightUpgrade.Multiplier);
+        follower.SetSpeed(follower.Speed * speedUpgrade.Multiplier);
+
         StartWaiting();
     }
 

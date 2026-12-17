@@ -16,6 +16,8 @@ public class ThiefSpawner : MonoBehaviour
     [SerializeField] private Transform door;         // arka kapının İÇ tarafı
     [SerializeField] private int minMoney = 100;     // kasada bundan az para varsa gelmeye değmez
 
+    [SerializeField] private Upgrade lockUpgrade;    // "Kasa Kilidi" güçlendirmesi: çalınan para azalır
+
     private Thief current; // şu an dükkandaki hırsız (yoksa null)
     private float timer;
 
@@ -27,6 +29,7 @@ public class ThiefSpawner : MonoBehaviour
     public Wallet Wallet => wallet;
     public CashRegister Register => register;
     public Collider2D PlayerCollider => player;
+    public float StealMultiplier => lockUpgrade.Multiplier;
     public Vector3 DoorPoint => door.position;
     public Vector3 OutsidePoint => transform.position;
 
@@ -38,6 +41,7 @@ public class ThiefSpawner : MonoBehaviour
 
     private void Update()
     {
+        if (game.State != GameStateManager.GameState.Playing) return; // kapanışta yeni hırsız gelmez
         if (current != null) return; // içeride zaten bir hırsız var
 
         timer -= Time.deltaTime;

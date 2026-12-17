@@ -14,6 +14,19 @@ public class DayConfig : ScriptableObject
 
     [SerializeField] private float thiefInterval = 0f; // kaç saniyede bir hırsız gelir (0 = bu gün gelmez)
 
+    [Header("Müşteriler")]
+    [SerializeField] private float minCustomerDelay = 6f;   // iki müşteri arası en az kaç saniye
+    [SerializeField] private float maxCustomerDelay = 10f;  // iki müşteri arası en çok kaç saniye
+    [SerializeField, Range(0.3f, 1.5f)]
+    private float patienceMultiplier = 1f;                  // müşteriler ne kadar sabırlı (0.8 = %20 daha sabırsız)
+
+    [Header("Gün sonu hesabı")]
+    [SerializeField] private int rent = 100;                // dükkan kirası
+    [SerializeField] private int waiterWage = 100;          // garsonun maaşı
+    [SerializeField, Range(0f, 1f)]
+    private float ingredientShare = 0.2f;                   // kazancın ne kadarı malzemeye gider (0.2 = %20)
+    [SerializeField] private int cleanBonus = 50;           // kirli tabak bırakmadan kapatma ödülü
+
     public string DisplayName => displayName;
     public float Duration => duration;
     public int OpenHour => openHour;
@@ -21,4 +34,11 @@ public class DayConfig : ScriptableObject
     public int MoneyGoal => moneyGoal;
     public int StartStars => startStars;
     public float ThiefInterval => thiefInterval;
+    public float MinCustomerDelay => minCustomerDelay;
+    public float MaxCustomerDelay => maxCustomerDelay;
+    public int Rent => rent;
+    public int WaiterWage => waiterWage;
+    public float IngredientShare => ingredientShare;
+    public int CleanBonus => cleanBonus;
+    public float PatienceMultiplier => patienceMultiplier;
 }

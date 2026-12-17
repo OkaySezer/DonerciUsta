@@ -8,7 +8,9 @@ public class IngredientStation : MonoBehaviour, IInteractable
     [SerializeField] private Ingredient required;    // önce elde ne olmalı? (boşsa şart yok)
     [SerializeField] private float holdTime;         // E'ye kaç saniye basılı tutulacak? (0 = tek basış)
 
-    public float HoldTime => holdTime;
+    [SerializeField] private Upgrade holdUpgrade;    // süreyi kısaltan güçlendirme (döner: "Keskin Bıçak", yoksa boş)
+
+    public float HoldTime => holdUpgrade == null ? holdTime : holdTime * holdUpgrade.Multiplier;
 
     public bool CanInteract(PlayerCarry carry)
     {

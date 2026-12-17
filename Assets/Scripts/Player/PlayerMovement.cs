@@ -6,6 +6,8 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private InputActionReference moveAction; // hangi tuşlar
     [SerializeField] private float speed = 5f;                // yürüme hızı
 
+    [SerializeField] private Upgrade speedUpgrade;            // "Hızlı Ayakkabı" güçlendirmesi
+
     private Rigidbody2D rb;      // kutunun gövdesi
     private Vector2 moveInput;   // basılan yön
 
@@ -31,6 +33,6 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        rb.linearVelocity = moveInput * speed;   // gövdeyi o yöne yürüt
+        rb.linearVelocity = moveInput * (speed * speedUpgrade.Multiplier);   // gövdeyi o yöne yürüt
     }
 }

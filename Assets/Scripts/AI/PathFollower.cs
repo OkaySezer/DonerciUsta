@@ -13,6 +13,7 @@ public class PathFollower : MonoBehaviour
     private List<Vector3> path; // takip edilen noktalar
     private int index;          // şu an hangi noktaya gidiyoruz
 
+    public float Speed => speed;
     public bool IsMoving => path != null;
 
     // Yolun sonuna varınca haber verir (ileride müşteri "vardım, oturayım" diyecek).

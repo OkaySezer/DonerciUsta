@@ -76,6 +76,7 @@ public class Customer : MonoBehaviour, IInteractable
         if (seat == null)
         {
             Debug.Log(name + ": boş yer yok, gidiyor.");
+            shop.ReportDone(this);
             Destroy(gameObject); // daha kapıdan girmeden vazgeçti
             return;
         }
@@ -94,9 +95,13 @@ public class Customer : MonoBehaviour, IInteractable
     {
         switch (CurrentState)
         {
+            case State.WalkingToSeat:
+                if (shop.IsClosed) Leave(); // oturamadan dükkan kapandı, geri döner
+                break;
+
             case State.Seated:
                 // Beklerken sabır yavaş yavaş azalır.
-                ChangePatience(-Time.deltaTime / patienceTime);
+                ChangePatience(-Time.deltaTime / (patienceTime * shop.PatienceMultiplier));
                 break;
 
             case State.Eating:
@@ -163,6 +168,7 @@ public class Customer : MonoBehaviour, IInteractable
     {
         CurrentState = State.Leaving;
 
+        shop.ReportDone(this); // içerideki müşteri sayısı azalsın
         seat.Release();        // sandalye boşaldı, yeni müşteri oturabilir
         body.isTrigger = true; // yürürken yine hayalet
 
@@ -201,7 +207,7 @@ public class Customer : MonoBehaviour, IInteractable
             return;
         }
 
-        int tip = CalculateTip();
+        int tip = Mathf.RoundToInt(CalculateTip() * shop.TipMultiplier);
         payment = Order.Price + tip; // parayı yemeği bitirince öder
 
         carry.Clear();          // ustanın eli boşalır

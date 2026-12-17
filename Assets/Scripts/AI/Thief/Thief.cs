@@ -96,7 +96,7 @@ public class Thief : MonoBehaviour, IInteractable
 
     private void TakeMoney()
     {
-        int wanted = Mathf.RoundToInt(shop.Wallet.Money * stealShare);
+        int wanted = Mathf.RoundToInt(shop.Wallet.Money * stealShare * shop.StealMultiplier);
         Loot = shop.Wallet.Take(wanted);
         moneyBag.SetActive(Loot > 0);
         if (Loot > 0) shop.Announce("Hırsız " + Loot + " lira çaldı, yakala!", false);

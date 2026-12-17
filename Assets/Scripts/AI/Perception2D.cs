@@ -14,6 +14,7 @@ public class Perception2D : MonoBehaviour
     private readonly Dictionary<Collider2D, bool> lastChecks = new Dictionary<Collider2D, bool>();
 
     public float Range => range;
+    public void SetRange(float newRange) { range = newRange; } // güçlendirme görüşü uzatabilir
     private Vector2 Eye => (Vector2)transform.position + eyeOffset;
 
     public bool CanSee(Collider2D target)

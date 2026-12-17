@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e3d88158a3d4192b9341f8e2d774c82, type: 3}
+  m_Name: PatenliGarson
+  m_EditorClassIdentifier: Assembly-CSharp::Upgrade
+  displayName: Patenli Garson
+  description: "Garson daha h\u0131zl\u0131 y\xFCr\xFCr"
+  group: Garson
+  groupColor: {r: 0.22, g: 0.5, b: 0.78, a: 1}
+  icon: {fileID: 21300000, guid: 692c690959a740f68b03453bd0036878, type: 3}
+  effectName: "Y\xFCr\xFCme h\u0131z\u0131"
+  effectPerLevel: 0.12
+  maxLevel: 4

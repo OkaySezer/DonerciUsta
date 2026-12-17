@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random; // System'in de Random'ı var, Unity'ninkini kullan
 
@@ -12,25 +13,38 @@ public class CustomerSpawner : MonoBehaviour
     [SerializeField] private Recipe[] menu;             // bu dükkanın menüsü
 
     [Header("Dükkan")]
+    [SerializeField] private GameStateManager game;     // bugünün ayarları (müşteri sıklığı, sabır)
     [SerializeField] private AStarPathfinder pathfinder;
     [SerializeField] private SeatManager seatManager;
     [SerializeField] private Wallet wallet;             // kasa
     [SerializeField] private Reputation reputation;     // dükkanın yıldızları
     [SerializeField] private Transform door;            // kapının İÇ tarafı (çıkarken buraya yürünür)
 
-    [Header("Zamanlama (saniye)")]
-    [SerializeField] private float firstDelay = 2f; // oyun başlayınca ilk müşteri
-    [SerializeField] private float minDelay = 6f;   // sonrakiler arası en az
-    [SerializeField] private float maxDelay = 10f;  // sonrakiler arası en çok
+    [SerializeField] private float firstDelay = 2f;     // oyun başlayınca ilk müşteri (sonrakiler gün kartından)
+    [SerializeField] private Upgrade patienceUpgrade;   // "Güler Yüz" güçlendirmesi
+    [SerializeField] private Upgrade tipUpgrade;        // "Bahşiş Kavanozu" güçlendirmesi
 
     private float timer;
     private int spawnCount;
+    private readonly HashSet<Customer> inside = new HashSet<Customer>(); // işi bitmemiş müşteriler
+
+    public int InsideCount => inside.Count;
+    public event Action InsideChanged; // müşteri sayısı değişince (kapanış paneli dinler)
+
+    // Müşteri yemeğini bitirip ya da vazgeçip kalkınca bildirir.
+    public void ReportDone(Customer customer)
+    {
+        if (inside.Remove(customer)) InsideChanged?.Invoke();
+    }
 
     // Müşteriler bunları buradan okur.
+    public bool IsClosed => game.State != GameStateManager.GameState.Playing; // kapandıysa yeni müşteri oturmaz
     public AStarPathfinder Pathfinder => pathfinder;
     public SeatManager SeatManager => seatManager;
     public Wallet Wallet => wallet;
     public Reputation Reputation => reputation;
+    public float PatienceMultiplier => game.Day.PatienceMultiplier * patienceUpgrade.Multiplier; // gün azaltır, güçlendirme artırır
+    public float TipMultiplier => tipUpgrade.Multiplier;
     public Vector3 DoorPoint => door.position;       // kapının içi
     public Vector3 OutsidePoint => transform.position; // kapının dışı (doğulan ve kaybolunan yer)
 
@@ -48,10 +62,12 @@ public class CustomerSpawner : MonoBehaviour
 
     private void Update()
     {
+        if (IsClosed) return; // dükkan kapandı, kimse gelmez
+
         timer -= Time.deltaTime;
         if (timer > 0f) return;
 
-        timer = Random.Range(minDelay, maxDelay); // bir sonraki müşteriye kadar süre
+        timer = Random.Range(game.Day.MinCustomerDelay, game.Day.MaxCustomerDelay); // bir sonraki müşteriye kadar süre
 
         if (seatManager.FreeCount == 0) return;   // yer yoksa kimseyi gönderme
         Spawn();
@@ -65,6 +81,8 @@ public class CustomerSpawner : MonoBehaviour
 
         Recipe order = menu[Random.Range(0, menu.Length)]; // menüden rastgele bir sipariş
         customer.Setup(this, order);
+        inside.Add(customer);
+        InsideChanged?.Invoke();
 
         CharacterLook look = looks[Random.Range(0, looks.Length)];
         customer.GetComponent<CharacterFacing>().SetLook(look);

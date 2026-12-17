@@ -16,6 +16,13 @@ MonoBehaviour:
   duration: 180
   openHour: 10
   closeHour: 22
-  moneyGoal: 1000
+  moneyGoal: 1100
   startStars: 5
-  thiefInterval: 28
+  thiefInterval: 35
+  minCustomerDelay: 5.5
+  maxCustomerDelay: 9
+  patienceMultiplier: 0.9
+  rent: 200
+  waiterWage: 100
+  ingredientShare: 0.2
+  cleanBonus: 50

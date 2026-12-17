@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random; // System'in de Random'ı var, Unity'ninkini kullan
 
 // "Kat görevlisi": dükkandaki bütün sandalyeleri bilir,
 // gelen müşteriye boş bir sandalye verir ve onu ayırır.
@@ -12,6 +14,27 @@ public class SeatManager : MonoBehaviour
         // Oyun başında sahnedeki bütün sandalyeleri BİR KERE bul ve listeye yaz.
         // Yeni masa eklenirse kod değişmeden otomatik listeye girer.
         seats.AddRange(FindObjectsByType<Seat>(FindObjectsSortMode.None));
+        foreach (Seat s in seats) s.DirtyChanged += OnSeatDirtyChanged;
+    }
+
+    private void OnDestroy()
+    {
+        foreach (Seat s in seats) s.DirtyChanged -= OnSeatDirtyChanged;
+    }
+
+    public event Action DirtyChanged; // kirli tabak sayısı değişince
+    private void OnSeatDirtyChanged(Seat seat) { DirtyChanged?.Invoke(); }
+
+    // Dükkanda kaç kirli tabak var?
+    public int DirtyCount
+    {
+        get
+        {
+            int count = 0;
+            foreach (Seat s in seats)
+                if (s.IsDirty) count++;
+            return count;
+        }
     }
 
     public int FreeCount
