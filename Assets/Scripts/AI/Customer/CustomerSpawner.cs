@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using Random = UnityEngine.Random; // System'in de Random'ı var, Unity'ninkini kullan
 
 // "Dükkanın kapısı": belli aralıklarla kapının dışında yeni müşteri oluşturur.
 // Her müşteriye görünüş kartlarından rastgele birini ve menüden rastgele bir sipariş verir.
@@ -31,6 +33,13 @@ public class CustomerSpawner : MonoBehaviour
     public Reputation Reputation => reputation;
     public Vector3 DoorPoint => door.position;       // kapının içi
     public Vector3 OutsidePoint => transform.position; // kapının dışı (doğulan ve kaybolunan yer)
+
+    // Sipariş haberleri: ekrandaki sipariş şeridi (OrderBoard) bunları dinler.
+    public event Action<Customer> OrderOpened;  // müşteri oturdu, sipariş verdi
+    public event Action<Customer> OrderClosed;  // yemeği geldi ya da sinirlenip gitti
+
+    public void ReportOrderOpened(Customer customer) { OrderOpened?.Invoke(customer); }
+    public void ReportOrderClosed(Customer customer) { OrderClosed?.Invoke(customer); }
 
     private void Start()
     {

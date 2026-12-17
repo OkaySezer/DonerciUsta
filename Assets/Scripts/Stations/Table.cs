@@ -1,21 +1,26 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 // Masa: sandalyelerinin önündeki kirli tabakları gösterir ve E'ye basılı tutunca temizlenir.
 // Müşteri yemeğini bitirip kalkınca sandalyesi "kirli" olur; masa temizlenene kadar oraya kimse oturamaz.
 public class Table : MonoBehaviour, IInteractable
 {
+    [SerializeField] private int number = 1;             // masa numarası (sipariş kartında da bu yazar)
+    [SerializeField] private TMP_Text numberLabel;       // masanın üstündeki numara yazısı
     [SerializeField] private Sprite dirtyPlate;          // kirli tabak resmi
     [SerializeField] private float cleanTime = 1.5f;     // temizlemek için E kaç saniye basılı tutulur
     [SerializeField] private float plateSideOffset = 0.45f; // tabak, masanın ortasından sandalye tarafına ne kadar kayık
 
     private readonly Dictionary<Seat, GameObject> plates = new Dictionary<Seat, GameObject>();
 
+    public int Number => number;
     public Collider2D Collider { get; private set; } // garson masayı bununla "görür"
 
     private void Awake()
     {
         Collider = GetComponent<Collider2D>();
+        if (numberLabel != null) numberLabel.text = number.ToString();
 
         // Her sandalye için masanın üstüne bir tabak koy (başta gizli).
         foreach (Seat seat in GetComponentsInChildren<Seat>())

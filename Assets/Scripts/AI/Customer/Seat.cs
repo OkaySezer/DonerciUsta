@@ -6,6 +6,7 @@ public class Seat : MonoBehaviour
 {
     private bool reserved; // bir müşteri bu sandalyeyi ayırdı mı?
 
+    public Table Table { get; private set; }  // hangi masanın sandalyesiyim?
     public bool IsDirty { get; private set; } // önceki müşterinin kirli tabağı duruyor mu?
 
     // Oturulabilir mi? Kimse ayırmamış VE önü temiz olmalı.
@@ -16,6 +17,8 @@ public class Seat : MonoBehaviour
 
     // Oturan müşteri masaya bakmalı: masa (parent) sağımdaysa sağa bakarım.
     public bool FacesRight => transform.parent != null && transform.parent.position.x > transform.position.x;
+
+    private void Awake() { Table = GetComponentInParent<Table>(); }
 
     public void Reserve() { reserved = true; }   // müşteri yola çıkınca
     public void Release() { reserved = false; }  // müşteri kalkıp gidince

@@ -31,6 +31,8 @@ public class Customer : MonoBehaviour, IInteractable
     public Recipe Order { get; private set; } // ne istiyor?
     public float Patience { get; private set; } // 1 = sabır dolu, 0 = sabır bitti
 
+    public int TableNumber => seat.Table.Number; // hangi masada oturuyor?
+
     private CustomerSpawner shop; // dükkan bilgileri (yol bulucu, görevli, kasa, itibar, kapı)
     private PathFollower follower;
     private CharacterFacing facing;
@@ -131,6 +133,7 @@ public class Customer : MonoBehaviour, IInteractable
         bubble.Show(Order);
         Patience = 1f;
         patienceBar.Set(Patience);
+        shop.ReportOrderOpened(this); // ekrandaki şeride kart eklensin
         Debug.Log(name + " " + seat.transform.parent.name + " masasına oturdu.");
     }
 
@@ -144,9 +147,16 @@ public class Customer : MonoBehaviour, IInteractable
         {
             Debug.Log(name + " çok bekledi, sinirlenip ödemeden gidiyor!");
             shop.Reputation.LoseStar(); // dükkanın itibarı düşer
-            bubble.Hide();
+            CloseOrder();
             Leave();
         }
+    }
+
+    // Sipariş bitti (yemek geldi ya da vazgeçti): balonu ve ekrandaki kartı kaldır.
+    private void CloseOrder()
+    {
+        bubble.Hide();
+        shop.ReportOrderClosed(this);
     }
 
     private void Leave()
@@ -195,7 +205,7 @@ public class Customer : MonoBehaviour, IInteractable
         payment = Order.Price + tip; // parayı yemeği bitirince öder
 
         carry.Clear();          // ustanın eli boşalır
-        bubble.Hide();          // balon (ve sabır çubuğu) kaybolur
+        CloseOrder();           // balon ve şeritteki kart kaybolur
         CurrentState = State.Eating;
         eatTimer = eatTime;     // yemek süresi başlar
         Debug.Log(name + " siparişini aldı, yiyor. (bahşiş: " + tip + ")");
