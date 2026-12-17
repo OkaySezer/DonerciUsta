@@ -7,7 +7,7 @@ using UnityEngine;
 public class MoneyText : MonoBehaviour
 {
     [SerializeField] private Wallet wallet;   // hangi kasayı gösteriyoruz
-    [SerializeField] private DayConfig day;   // günün hedefi (boşsa sadece para yazılır)
+    [SerializeField] private GameStateManager game; // günün hedefini buradan okur (boşsa sadece para yazılır)
 
     private TMP_Text label;
 
@@ -30,6 +30,6 @@ public class MoneyText : MonoBehaviour
     private void Show(int money)
     {
         // Para birimini yanındaki coin gösteriyor. Hedef varsa "340 / 500" gibi yaz.
-        label.text = day == null ? money.ToString() : $"{money} <size=70%>/ {day.MoneyGoal}</size>";
+        label.text = game == null ? money.ToString() : $"{money} <size=70%>/ {game.Day.MoneyGoal}</size>";
     }
 }
