@@ -38,7 +38,7 @@ public class CustomerSpawner : MonoBehaviour
     }
 
     // Müşteriler bunları buradan okur.
-    public bool IsClosed => game.State != GameStateManager.GameState.Playing; // kapandıysa yeni müşteri oturmaz
+    public bool IsClosed => game.State == GameStateManager.GameState.Closing; // kapandıysa yeni müşteri oturmaz
     public AStarPathfinder Pathfinder => pathfinder;
     public SeatManager SeatManager => seatManager;
     public Wallet Wallet => wallet;

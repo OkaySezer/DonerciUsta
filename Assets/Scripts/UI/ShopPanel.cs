@@ -172,6 +172,7 @@ public class ShopPanel : MonoBehaviour
     {
         foreach (UpgradeCard card in cards) card.SetChoosable(false);
         PlayerProgress.AddLevel(chosen.Upgrade);
+        game.SaveProgress(); // alınan güçlendirme kayda geçsin
         StartCoroutine(TakeCard(chosen));
     }
 

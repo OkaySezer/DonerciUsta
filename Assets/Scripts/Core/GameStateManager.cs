@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 // Oyunun "hakemi": oyun şu an hangi durumda, ne zaman biter, kim kazandı?
 // Durumlar arası geçişleri SADECE bu script yapar; diğerleri (HUD, sonuç paneli) StateChanged'i dinler.
@@ -9,6 +8,7 @@ using UnityEngine.SceneManagement;
 //   Closing ──"Günü Bitir", hedef tuttu────▶ DayComplete  (kazandın)
 //   Closing ──"Günü Bitir", hedef tutmadı──▶ DayFailed    (günü tekrar oyna)
 //   Playing ya da Closing ──yıldızlar bitti──▶ GameOver   (dükkan kapandı)
+//   Playing ya da Closing ◀──ESC──▶ Paused   (durunca nereden geldiysek oraya döneriz)
 public class GameStateManager : MonoBehaviour
 {
     public enum GameState { Playing, Closing, Paused, DayComplete, DayFailed, GameOver }
@@ -37,10 +37,18 @@ public class GameStateManager : MonoBehaviour
     public event Action<int, int> ClockChanged;     // (saat, dakika) ekrandaki saat değişince
 
     private int lastShownMinute = -1;
+    private GameState stateBeforePause;
 
     // Play'e her basışta günü sıfırla (static değerler Editor'de kendiliğinden sıfırlanmıyor).
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetDay() { currentDay = 0; }
+
+    // Ana menü çağırır: dükkan sahnesini istenen günden başlat.
+    public static void StartFromDay(int dayNumber)
+    {
+        currentDay = dayNumber;
+        GameScenes.LoadShop();
+    }
 
     private void Start()
     {
@@ -93,8 +101,30 @@ public class GameStateManager : MonoBehaviour
 
         Report = new DayReport(Day, wallet.Money, seats.DirtyCount == 0);
         bool won = wallet.Money >= Day.MoneyGoal;
-        if (won) PlayerProgress.AddSavings(Report.Net); // giderlerden kalan kumbaraya (kaybedilen günün parası girmez)
+        if (won)
+        {
+            PlayerProgress.AddSavings(Report.Net); // giderlerden kalan kumbaraya (kaybedilen günün parası girmez)
+            SaveProgress();
+        }
         SetState(won ? GameState.DayComplete : GameState.DayFailed);
+    }
+
+    // Kazanılan günden sonraki günü kaydet. Son gün de kazanıldıysa devam edilecek gün kalmadı, kaydı sil.
+    public void SaveProgress()
+    {
+        if (HasNextDay) PlayerProgress.Save(DayNumber + 1);
+        else PlayerProgress.DeleteSave();
+    }
+
+    // ESC ya da "Devam" düğmesi: oyun açıksa durdur, durmuşsa kaldığı yerden sürdür.
+    public void TogglePause()
+    {
+        if (State == GameState.Paused) SetState(stateBeforePause);
+        else if (!IsOver)
+        {
+            stateBeforePause = State;
+            SetState(GameState.Paused);
+        }
     }
 
     private void OnStarsChanged(int stars)
@@ -127,8 +157,7 @@ public class GameStateManager : MonoBehaviour
     // Günü hatırla ve sahneyi yeniden yükle: dükkan o güne göre baştan kurulur.
     private void LoadDay(int dayNumber)
     {
-        currentDay = dayNumber;
         Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        StartFromDay(dayNumber);
     }
 }

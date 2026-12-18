@@ -40,9 +40,12 @@ public class ClosingPanel : MonoBehaviour
 
     private void OnStateChanged(GameStateManager.GameState state)
     {
+        if (state == GameStateManager.GameState.Paused) return; // duraklatma paneli değiştirmez
+
         bool closing = state == GameStateManager.GameState.Closing;
+        bool alreadyOpen = panel.gameObject.activeSelf;
         panel.gameObject.SetActive(closing);
-        if (!closing) return;
+        if (!closing || alreadyOpen) return; // duraklatmadan döndüyse yeniden zıplamasın
 
         Refresh();
         // Alttan yukarı zıplayarak gelsin.

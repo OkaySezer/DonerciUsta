@@ -33,6 +33,8 @@ public class PlayerInteract : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0f) return; // oyun durmuşken (duraklatma, gün sonu) E çalışmasın
+
         if (interactAction.action.WasPressedThisFrame()) StartInteract();  // E'ye yeni bastı
         else if (target != null) ContinueHold();                           // basılı tutuyor
     }
