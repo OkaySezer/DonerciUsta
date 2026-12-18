@@ -117,7 +117,7 @@ Transform:
   m_GameObject: {fileID: 5498067858540659019}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.35, y: 1.5, z: 0}
+  m_LocalPosition: {x: -0.75, y: 1.05, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -163,6 +163,8 @@ GameObject:
   - component: {fileID: 4442883060387845452}
   - component: {fileID: 1122436514087096709}
   - component: {fileID: 1317360512512089277}
+  - component: {fileID: 3543798985940780173}
+  - component: {fileID: 8370916533046486696}
   m_Layer: 0
   m_Name: Hirsiz
   m_TagString: Untagged
@@ -400,14 +402,52 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ThiefEffects
   body: {fileID: 7439029759787901770}
   facing: {fileID: 2321502333533574293}
+  animator: {fileID: 8370916533046486696}
   hitStars: {fileID: 7252175886542385878}
   dizzyStars: {fileID: 5498067858540659019}
-  fallingSprite: {fileID: 21300000, guid: 71c829a5bbda4294abda8729b4052040, type: 3}
-  lyingSprite: {fileID: 21300000, guid: 8d60d1a077c04dbe87e35b09526f057d, type: 3}
   starsPerHit: 10
   hitColor: {r: 1, g: 0.35, b: 0.3, a: 1}
   flashTime: 0.2
-  fallTime: 0.12
+  fallTime: 0.35
+--- !u!95 &3543798985940780173
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6341004178280639574}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 214829190663143419bd315b75d87481, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &8370916533046486696
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6341004178280639574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33a60153cee15659bf6af3a6bc5aa286, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimator
+  walkStride: 1.2
+  runStride: 1.7
+  stopDelay: 0.06
+  pose: 0
+  progress: 0
 --- !u!1 &7022883963675835485
 GameObject:
   m_ObjectHideFlags: 0

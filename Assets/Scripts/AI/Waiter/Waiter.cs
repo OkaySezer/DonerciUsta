@@ -13,6 +13,7 @@ using UnityEngine;
 [RequireComponent(typeof(PathFollower))]
 [RequireComponent(typeof(Perception2D))]
 [RequireComponent(typeof(CharacterFacing))]
+[RequireComponent(typeof(CharacterAnimator))]
 public class Waiter : MonoBehaviour
 {
     public enum State { Patrolling, Waiting, GoingToTable, Cleaning }
@@ -32,7 +33,7 @@ public class Waiter : MonoBehaviour
 
     private PathFollower follower;
     private CharacterFacing facing;
-    private SpriteRenderer sr;
+    private CharacterAnimator animator;
     private Perception2D eyes;
     private GridManager grid;
     private Table[] tables;     // dükkandaki masalar (bakabileceği şeyler)
@@ -44,7 +45,7 @@ public class Waiter : MonoBehaviour
     {
         follower = GetComponent<PathFollower>();
         facing = GetComponent<CharacterFacing>();
-        sr = GetComponent<SpriteRenderer>();
+        animator = GetComponent<CharacterAnimator>();
         eyes = GetComponent<Perception2D>();
         grid = pathfinder.GetComponent<GridManager>();
         tables = FindObjectsByType<Table>(FindObjectsSortMode.None); // oyun başında BİR KERE
@@ -103,7 +104,8 @@ public class Waiter : MonoBehaviour
             CurrentState = State.Cleaning;
             timer = cleanTime;
             // Yüzünü masaya dön.
-            sr.sprite = targetTable.transform.position.x > transform.position.x ? facing.Look.right : facing.Look.left;
+            facing.Face(targetTable.transform.position.x > transform.position.x ? Vector2.right : Vector2.left);
+            animator.SetWorking(true); // silmeye başla
         }
     }
 
@@ -168,6 +170,7 @@ public class Waiter : MonoBehaviour
     {
         CurrentState = State.Waiting;
         timer = waitTime;
+        animator.SetWorking(false);
     }
 
     private void GiveUp()

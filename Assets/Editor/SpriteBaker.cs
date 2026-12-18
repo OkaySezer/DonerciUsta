@@ -12,13 +12,13 @@ using UnityEngine.SceneManagement;
 public class SpriteBaker : EditorWindow
 {
     private const string OutputFolder = "Assets/Art/Sprites";
-    private const int PixelsPerUnit = 128; // oyundaki 1 birim = 128 piksel
+    internal const int PixelsPerUnit = 128; // oyundaki 1 birim = 128 piksel
     private const int SuperSample = 4;     // 4 kat büyük çekip küçültürüz, kenarlar pürüzsüz olur
     private const float Padding = 0.05f;   // resmin kenarında bırakılan boşluk
     private const float SeatHeight = 0.3f; // oturan karakter yerden bu kadar yukarıda (sandalye oturağı)
 
     // Modelin çizilecek bir parçası (örneğin karakterin kafası)
-    private struct Part
+    internal struct Part
     {
         public Mesh mesh;
         public Matrix4x4 matrix;
@@ -134,7 +134,7 @@ public class SpriteBaker : EditorWindow
     }
 
     // Modelin bütün parçalarını toplar
-    private static List<Part> CollectParts(GameObject root, List<Mesh> tempMeshes)
+    internal static List<Part> CollectParts(GameObject root, List<Mesh> tempMeshes)
     {
         var parts = new List<Part>();
         foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>())
@@ -177,7 +177,7 @@ public class SpriteBaker : EditorWindow
         }
     }
 
-    private static Bounds WorldBounds(List<Part> parts)
+    internal static Bounds WorldBounds(List<Part> parts)
     {
         List<Vector3> points = parts.SelectMany(Corners).ToList();
         var bounds = new Bounds(points[0], Vector3.zero);
@@ -186,7 +186,7 @@ public class SpriteBaker : EditorWindow
     }
 
     // Kameradan bakınca model ekranda ne kadar yer kaplıyor?
-    private static Rect FindFrame(IEnumerable<Part> parts, Quaternion cameraRotation)
+    internal static Rect FindFrame(IEnumerable<Part> parts, Quaternion cameraRotation)
     {
         Quaternion toCamera = Quaternion.Inverse(cameraRotation);
         Vector2 min = Vector2.positiveInfinity;
@@ -207,7 +207,7 @@ public class SpriteBaker : EditorWindow
     }
 
     // Fotoğrafı çeker
-    private static Texture2D Render(List<Part> parts, Rect frame, Quaternion cameraRotation)
+    internal static Texture2D Render(List<Part> parts, Rect frame, Quaternion cameraRotation)
     {
         int width = Mathf.RoundToInt(frame.width * PixelsPerUnit);
         int tall = Mathf.RoundToInt(frame.height * PixelsPerUnit);

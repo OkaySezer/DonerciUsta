@@ -16,6 +16,8 @@ GameObject:
   - component: {fileID: 8293929776170191776}
   - component: {fileID: 5790897231714150282}
   - component: {fileID: 8579845112620026661}
+  - component: {fileID: 2736401661662894606}
+  - component: {fileID: 7423214956001003252}
   m_Layer: 0
   m_Name: Garson
   m_TagString: Untagged
@@ -217,3 +219,45 @@ MonoBehaviour:
   patrolRange: 5
   cleanTime: 3
   lookInterval: 0.25
+  cleanUpgrade: {fileID: 0}
+  sightUpgrade: {fileID: 0}
+  speedUpgrade: {fileID: 0}
+--- !u!95 &2736401661662894606
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1738884377302710097}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 214829190663143419bd315b75d87481, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &7423214956001003252
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1738884377302710097}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33a60153cee15659bf6af3a6bc5aa286, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimator
+  walkStride: 1.2
+  runStride: 1.7
+  stopDelay: 0.06
+  pose: 0
+  progress: 0

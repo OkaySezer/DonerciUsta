@@ -20939,6 +20939,9 @@ GameObject:
   - component: {fileID: 1506302775}
   - component: {fileID: 1506302779}
   - component: {fileID: 1506302778}
+  - component: {fileID: 1506302782}
+  - component: {fileID: 1506302781}
+  - component: {fileID: 1506302780}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -21231,6 +21234,57 @@ MonoBehaviour:
   maxStamina: 3
   staminaPerSecond: 0.6
   refillDelay: 0.5
+--- !u!114 &1506302780
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1506302768}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1716107f4516520691edeb74919fe8a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimation
+--- !u!114 &1506302781
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1506302768}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33a60153cee15659bf6af3a6bc5aa286, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimator
+  walkStride: 1.2
+  runStride: 1.7
+  stopDelay: 0.06
+  pose: 0
+  progress: 0
+--- !u!95 &1506302782
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1506302768}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 214829190663143419bd315b75d87481, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1517643234
 GameObject:
   m_ObjectHideFlags: 0
@@ -23593,7 +23647,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7aa38050c60151f458a3ad85a0c91ce6, type: 2}
   - {fileID: 11400000, guid: 38e25c53c486d19418773857fc5fad71, type: 2}
   - {fileID: 11400000, guid: ff236651ad7136d4ea557b1ef915c5f5, type: 2}
-  startDay: 1
+  startDay: 3
   wallet: {fileID: 100427838}
   reputation: {fileID: 1825572328}
   customers: {fileID: 1151557920}

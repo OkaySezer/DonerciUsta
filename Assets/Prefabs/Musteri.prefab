@@ -15,6 +15,8 @@ GameObject:
   - component: {fileID: 6472793294157677967}
   - component: {fileID: 5296828859863187324}
   - component: {fileID: 207999659276037048}
+  - component: {fileID: 8866363675449580405}
+  - component: {fileID: 4626016834636650009}
   m_Layer: 0
   m_Name: Musteri
   m_TagString: Untagged
@@ -198,8 +200,50 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8367b914b4a7d7b44a66716bb1a3cdc3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Customer
-  pathfinder: {fileID: 0}
-  seatManager: {fileID: 0}
+  eatTime: 5
+  patienceTime: 40
+  wrongOrderPenalty: 0.25
+  bigTip: 20
+  smallTip: 10
+--- !u!95 &8866363675449580405
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 407183813100250573}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 214829190663143419bd315b75d87481, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &4626016834636650009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 407183813100250573}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33a60153cee15659bf6af3a6bc5aa286, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimator
+  walkStride: 1.2
+  runStride: 1.7
+  stopDelay: 0.06
+  pose: 0
+  progress: 0
 --- !u!1001 &6934744012357218225
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -7,14 +7,13 @@ public class ThiefEffects : MonoBehaviour
 {
     [SerializeField] private SpriteRenderer body;
     [SerializeField] private CharacterFacing facing;
+    [SerializeField] private CharacterAnimator animator;
     [SerializeField] private ParticleSystem hitStars;     // vurunca saçılan yıldızlar
     [SerializeField] private GameObject dizzyStars;       // baygınken başında dönen yıldızlar
-    [SerializeField] private Sprite fallingSprite;
-    [SerializeField] private Sprite lyingSprite;
     [SerializeField] private int starsPerHit = 10;
     [SerializeField] private Color hitColor = new Color(1f, 0.35f, 0.3f);
     [SerializeField] private float flashTime = 0.2f;
-    [SerializeField] private float fallTime = 0.12f;
+    [SerializeField] private float fallTime = 0.35f;      // düşme animasyonu bitince yıldızlar çıkar
 
     private Coroutine flash;
 
@@ -41,17 +40,22 @@ public class ThiefEffects : MonoBehaviour
 
     private IEnumerator Fall()
     {
-        facing.enabled = false; // yoksa savrulurken yön resmini geri koyar
-        body.sprite = fallingSprite;
+        facing.enabled = false; // savrulurken yön değiştirmesin
+        animator.SetDown(true);
         yield return new WaitForSeconds(fallTime);
-        body.sprite = lyingSprite;
+
+        // Sırtüstü düşer: sağa bakıyorsa başı solda kalır. Yıldızlar başının üstünde dönsün.
+        Vector3 place = dizzyStars.transform.localPosition;
+        bool headOnLeft = facing.Direction == Facing.Right || facing.Direction == Facing.Front;
+        place.x = Mathf.Abs(place.x) * (headOnLeft ? -1f : 1f);
+        dizzyStars.transform.localPosition = place;
         dizzyStars.SetActive(true);
     }
 
     public void ShowWakeUp()
     {
         dizzyStars.SetActive(false);
-        body.sprite = facing.Look.front;
+        animator.SetDown(false);
         facing.enabled = true;
     }
 }

@@ -15,6 +15,7 @@ using UnityEngine;
 [RequireComponent(typeof(Perception2D))]
 [RequireComponent(typeof(Knockback))]
 [RequireComponent(typeof(ThiefEffects))]
+[RequireComponent(typeof(CharacterAnimator))]
 public class Thief : MonoBehaviour, IInteractable
 {
     public enum State { Sneaking, Stealing, Fleeing, Stunned, Fainted, Leaving }
@@ -39,6 +40,7 @@ public class Thief : MonoBehaviour, IInteractable
     private Perception2D eyes;
     private Knockback knockback;
     private ThiefEffects effects;
+    private CharacterAnimator animator;
     private float stealTimer;
     private float lookTimer;
     private float downTimer;     // sersemlik ya da baygınlık kaç saniye daha sürecek
@@ -51,6 +53,7 @@ public class Thief : MonoBehaviour, IInteractable
         eyes = GetComponent<Perception2D>();
         knockback = GetComponent<Knockback>();
         effects = GetComponent<ThiefEffects>();
+        animator = GetComponent<CharacterAnimator>();
         moneyBag.SetActive(false);
     }
 
@@ -116,6 +119,7 @@ public class Thief : MonoBehaviour, IInteractable
         {
             CurrentState = State.Stealing;
             stealTimer = stealTime;
+            animator.SetWorking(true); // kasayı kurcalıyor
             shop.Register.SetAlarm(true);
             shop.Announce("Hırsız kasada, koş!", false);
         }
@@ -142,6 +146,7 @@ public class Thief : MonoBehaviour, IInteractable
     private void Flee()
     {
         CurrentState = State.Fleeing;
+        animator.SetWorking(false);
         GoToExit(fleeSpeed);
     }
 
@@ -175,6 +180,7 @@ public class Thief : MonoBehaviour, IInteractable
 
         hitsTaken++;
         DropMoney();
+        animator.SetWorking(false);
         shop.Register.SetAlarm(false);
         follower.Stop();
         knockback.Push(transform.position - carry.transform.position, shop.Pathfinder); // ustadan uzağa

@@ -36,7 +36,7 @@ public class Customer : MonoBehaviour, IInteractable
     private CustomerSpawner shop; // dükkan bilgileri (yol bulucu, görevli, kasa, itibar, kapı)
     private PathFollower follower;
     private CharacterFacing facing;
-    private SpriteRenderer sr;
+    private CharacterAnimator animator;
     private Collider2D body;
     private OrderBubble bubble;
     private PatienceBar patienceBar;
@@ -52,7 +52,7 @@ public class Customer : MonoBehaviour, IInteractable
     {
         follower = GetComponent<PathFollower>();
         facing = GetComponent<CharacterFacing>();
-        sr = GetComponent<SpriteRenderer>();
+        animator = GetComponent<CharacterAnimator>();
         body = GetComponent<Collider2D>();
         bubble = GetComponentInChildren<OrderBubble>(true);         // balon müşterinin içinde (çocuğu)
         patienceBar = GetComponentInChildren<PatienceBar>(true);    // çubuk da balonun içinde
@@ -127,8 +127,9 @@ public class Customer : MonoBehaviour, IInteractable
     {
         CurrentState = State.Seated;
 
-        // Oturma resmine geç: yüzü masaya dönük olsun.
-        sr.sprite = seat.FacesRight ? facing.Look.sitRight : facing.Look.sitLeft;
+        // Otur: yüzü masaya dönük olsun.
+        facing.Face(seat.FacesRight ? Vector2.right : Vector2.left);
+        animator.SetSitting(true);
 
         // Yürürken hayaletti (Trigger), kimseyi itmesin diye.
         // Oturunca katı olsun: usta içinden geçemesin.
@@ -167,6 +168,7 @@ public class Customer : MonoBehaviour, IInteractable
     private void Leave()
     {
         CurrentState = State.Leaving;
+        animator.SetSitting(false);
 
         shop.ReportDone(this); // içerideki müşteri sayısı azalsın
         seat.Release();        // sandalye boşaldı, yeni müşteri oturabilir

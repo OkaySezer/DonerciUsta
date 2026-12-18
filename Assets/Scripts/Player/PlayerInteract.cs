@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -11,6 +12,9 @@ public class PlayerInteract : MonoBehaviour
     private PlayerCarry carry;      // ustanın elindekiler
     private IInteractable target;   // şu an E'ye basılı tutarak kullandığı tezgah (yoksa null)
     private float holdTimer;        // kaç saniyedir basılı tutuyor
+
+    public event Action<IInteractable> HoldChanged; // bunu basılı tutmaya başladı (null = bıraktı)
+    public event Action<IInteractable> Used;    // bir şeyi kullandı
 
     // Çubuğun doluluğu: 0 = boş, 1 = dolu
     public float HoldProgress => target == null ? 0f : holdTimer / target.HoldTime;
@@ -28,7 +32,7 @@ public class PlayerInteract : MonoBehaviour
     private void OnDisable()
     {
         interactAction.action.Disable();
-        target = null;
+        SetTarget(null);
     }
 
     private void Update()
@@ -42,18 +46,18 @@ public class PlayerInteract : MonoBehaviour
     // E'ye ilk basıldığı an
     private void StartInteract()
     {
-        target = null;
+        SetTarget(null);
 
         IInteractable nearest = FindNearest();
         if (nearest == null || !nearest.CanInteract(carry)) return;
 
         if (nearest.HoldTime <= 0f)
         {
-            nearest.Interact(carry);  // tek basış yeter
+            Use(nearest);             // tek basış yeter
         }
         else
         {
-            target = nearest;         // basılı tutmaya başladı
+            SetTarget(nearest);       // basılı tutmaya başladı
             holdTimer = 0f;
         }
     }
@@ -64,16 +68,30 @@ public class PlayerInteract : MonoBehaviour
         // Tuşu bıraktı ya da tezgahtan uzaklaştı: iptal
         if (!interactAction.action.IsPressed() || FindNearest() != target)
         {
-            target = null;
+            SetTarget(null);
             return;
         }
 
         holdTimer += Time.deltaTime;  // geçen süreyi ekle
         if (holdTimer >= target.HoldTime)
         {
-            target.Interact(carry);   // çubuk doldu!
-            target = null;
+            Use(target);              // çubuk doldu!
+            SetTarget(null);
         }
+    }
+
+    private void Use(IInteractable thing)
+    {
+        Used?.Invoke(thing);
+        thing.Interact(carry);
+    }
+
+    // Basılı tuttuğu tezgahı değiştirir. Başlama ve bırakma anlarını haber verir.
+    private void SetTarget(IInteractable newTarget)
+    {
+        if (newTarget == target) return;
+        target = newTarget;
+        HoldChanged?.Invoke(target);
     }
 
     // Ustanın çevresindeki, şu an kullanılabilen en yakın tezgahı bulur.
