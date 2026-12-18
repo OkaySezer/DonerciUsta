@@ -25,7 +25,8 @@ public class ThiefSpawner : MonoBehaviour
     public event Action<string, bool> Announced;
 
     public event Action Robbed;      // hırsız parayı aldı (ekran sallanır)
-    public event Action ThiefCaught; // usta hırsızı yakaladı
+    public event Action ThiefHit;     // usta hırsıza vurdu
+    public event Action ThiefFainted; // hırsız bayıldı
 
     // Hırsız bunları buradan okur.
     public AStarPathfinder Pathfinder => pathfinder;
@@ -63,7 +64,8 @@ public class ThiefSpawner : MonoBehaviour
     }
 
     public void ReportRobbed() { Robbed?.Invoke(); }
-    public void ReportCaught() { ThiefCaught?.Invoke(); }
+    public void ReportHit() { ThiefHit?.Invoke(); }
+    public void ReportFainted() { ThiefFainted?.Invoke(); }
 
     public void Announce(string message, bool goodNews)
     {

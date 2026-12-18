@@ -34,6 +34,35 @@ public class AStarPathfinder : MonoBehaviour
         grid = GetComponent<GridManager>();
     }
 
+    // Bu noktada durulabilir mi? (duvar, masa, tezgah değilse evet)
+    public bool IsWalkable(Vector3 world)
+    {
+        return grid.IsWalkable(grid.WorldToCell(world));
+    }
+
+    // Nokta bir engelin içindeyse yanındaki en yakın boş karenin ortasını verir, değilse noktanın kendisini.
+    public Vector3 NearestWalkable(Vector3 world)
+    {
+        Vector3Int center = grid.WorldToCell(world);
+        if (grid.IsWalkable(center)) return world;
+
+        Vector3 best = world;
+        float bestDistance = Mathf.Infinity;
+        for (int x = -1; x <= 1; x++)
+        {
+            for (int y = -1; y <= 1; y++)
+            {
+                Vector3Int cell = center + new Vector3Int(x, y, 0);
+                if (!grid.IsWalkable(cell)) continue;
+                float distance = Vector2.Distance(world, grid.CellToWorld(cell));
+                if (distance >= bestDistance) continue;
+                best = grid.CellToWorld(cell);
+                bestDistance = distance;
+            }
+        }
+        return best;
+    }
+
     // Dünya konumları alır, yolu dünya konumları listesi olarak döner.
     // Yol yoksa null döner.
     public List<Vector3> FindPath(Vector3 startWorld, Vector3 goalWorld)

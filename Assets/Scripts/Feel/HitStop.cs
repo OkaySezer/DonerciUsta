@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// Önemli bir anda (hırsızı yakalama gibi) oyunu göz kırpması kadar yavaşlatır, vuruş hissi verir.
+// Önemli bir anda (hırsıza vurma gibi) oyunu göz kırpması kadar yavaşlatır, vuruş hissi verir.
 public class HitStop : MonoBehaviour
 {
     [SerializeField] private GameStateManager game;

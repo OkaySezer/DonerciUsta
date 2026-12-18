@@ -12,11 +12,13 @@ public class GameFeel : MonoBehaviour
     [Header("Sarsıntı gücü (0-1)")]
     [SerializeField, Range(0f, 1f)] private float starLost = 0.85f; // müşteri kızıp gitti
     [SerializeField, Range(0f, 1f)] private float robbed = 1f;      // hırsız parayı aldı
-    [SerializeField, Range(0f, 1f)] private float caught = 0.5f;    // hırsızı yakaladık
+    [SerializeField, Range(0f, 1f)] private float thiefHit = 0.45f;   // hırsıza vurduk
+    [SerializeField, Range(0f, 1f)] private float thiefFainted = 0.7f; // hırsız bayıldı
 
     [Header("Yavaşlama (saniye)")]
     [SerializeField] private float robbedStop = 0.08f;
-    [SerializeField] private float caughtStop = 0.1f;
+    [SerializeField] private float hitPause = 0.06f;
+    [SerializeField] private float faintPause = 0.12f;
 
     private int lastStars;
 
@@ -24,14 +26,16 @@ public class GameFeel : MonoBehaviour
     {
         reputation.Changed += OnStarsChanged;
         thieves.Robbed += OnRobbed;
-        thieves.ThiefCaught += OnCaught;
+        thieves.ThiefHit += OnThiefHit;
+        thieves.ThiefFainted += OnThiefFainted;
     }
 
     private void OnDisable()
     {
         reputation.Changed -= OnStarsChanged;
         thieves.Robbed -= OnRobbed;
-        thieves.ThiefCaught -= OnCaught;
+        thieves.ThiefHit -= OnThiefHit;
+        thieves.ThiefFainted -= OnThiefFainted;
     }
 
     private void OnStarsChanged(int stars)
@@ -46,9 +50,15 @@ public class GameFeel : MonoBehaviour
         hitStop.Play(robbedStop);
     }
 
-    private void OnCaught()
+    private void OnThiefHit()
     {
-        shake.Shake(caught);
-        hitStop.Play(caughtStop);
+        shake.Shake(thiefHit);
+        hitStop.Play(hitPause);
+    }
+
+    private void OnThiefFainted()
+    {
+        shake.Shake(thiefFainted);
+        hitStop.Play(faintPause);
     }
 }
