@@ -9,22 +9,26 @@ public class CameraFollow : MonoBehaviour
     [SerializeField] private Rect mapBounds;            // kameranın gösterebileceği alan
 
     private Camera cam;
+    private CameraShake shake;
+    private Vector3 followPosition; // sarsıntısız, gerçek takip yeri
     private Vector3 velocity; // SmoothDamp'in kendi hesabı için tuttuğu hız
 
     private void Awake()
     {
         cam = GetComponent<Camera>();
+        shake = GetComponent<CameraShake>();
     }
 
     private void Start()
     {
-        transform.position = GetWantedPosition(); // oyun başında kaymadan doğrudan ustada başla
+        followPosition = GetWantedPosition(); // oyun başında kaymadan doğrudan ustada başla
     }
 
     // LateUpdate: usta o karede hareket ettikten SONRA çalışır, böylece görüntü titremez.
     private void LateUpdate()
     {
-        transform.position = Vector3.SmoothDamp(transform.position, GetWantedPosition(), ref velocity, smoothTime);
+        followPosition = Vector3.SmoothDamp(followPosition, GetWantedPosition(), ref velocity, smoothTime);
+        transform.position = shake == null ? followPosition : followPosition + shake.Offset;
     }
 
     private Vector3 GetWantedPosition()

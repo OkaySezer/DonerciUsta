@@ -99,7 +99,11 @@ public class Thief : MonoBehaviour, IInteractable
         int wanted = Mathf.RoundToInt(shop.Wallet.Money * stealShare * shop.StealMultiplier);
         Loot = shop.Wallet.Take(wanted);
         moneyBag.SetActive(Loot > 0);
-        if (Loot > 0) shop.Announce("Hırsız " + Loot + " lira çaldı, yakala!", false);
+        if (Loot > 0)
+        {
+            shop.Announce("Hırsız " + Loot + " lira çaldı, yakala!", false);
+            shop.ReportRobbed();
+        }
         Flee();
     }
 
@@ -142,6 +146,7 @@ public class Thief : MonoBehaviour, IInteractable
             shop.Announce("Hırsızı çalmadan yakaladın!", true);
         }
 
+        shop.ReportCaught();
         moneyBag.SetActive(false);
         CurrentState = State.Caught;
         GoToExit(sneakSpeed); // başı önde, yavaşça dükkandan çıkar

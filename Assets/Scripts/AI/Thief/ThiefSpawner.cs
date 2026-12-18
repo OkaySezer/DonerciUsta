@@ -24,6 +24,9 @@ public class ThiefSpawner : MonoBehaviour
     // (mesaj, iyi haber mi?) Ekrandaki uyarı yazısı bunu dinler.
     public event Action<string, bool> Announced;
 
+    public event Action Robbed;      // hırsız parayı aldı (ekran sallanır)
+    public event Action ThiefCaught; // usta hırsızı yakaladı
+
     // Hırsız bunları buradan okur.
     public AStarPathfinder Pathfinder => pathfinder;
     public Wallet Wallet => wallet;
@@ -58,6 +61,9 @@ public class ThiefSpawner : MonoBehaviour
         current.Setup(this, path);
         Debug.Log("Arka kapıdan bir hırsız girdi.");
     }
+
+    public void ReportRobbed() { Robbed?.Invoke(); }
+    public void ReportCaught() { ThiefCaught?.Invoke(); }
 
     public void Announce(string message, bool goodNews)
     {

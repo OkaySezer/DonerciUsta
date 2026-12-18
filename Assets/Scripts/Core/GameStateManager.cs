@@ -31,6 +31,7 @@ public class GameStateManager : MonoBehaviour
     public bool HasNextDay => DayNumber < days.Length;
     public DayReport Report { get; private set; }  // gün sonu hesabı (gün bitince dolar)
     public bool IsOver => State == GameState.DayComplete || State == GameState.DayFailed || State == GameState.GameOver;
+    public bool IsRunning => State == GameState.Playing || State == GameState.Closing; // zaman akıyor mu?
     public float TimeLeft { get; private set; }    // günün bitmesine kaç saniye var
 
     public event Action<GameState> StateChanged;
@@ -135,8 +136,7 @@ public class GameStateManager : MonoBehaviour
     private void SetState(GameState newState)
     {
         State = newState;
-        bool running = newState == GameState.Playing || newState == GameState.Closing;
-        Time.timeScale = running ? 1f : 0f; // oyun dışı durumlarda her şey donar
+        Time.timeScale = IsRunning ? 1f : 0f; // oyun dışı durumlarda her şey donar
         Debug.Log("Oyun durumu: " + newState);
         StateChanged?.Invoke(newState);
     }
