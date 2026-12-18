@@ -25,6 +25,8 @@ public class SpriteBaker : EditorWindow
         public Material[] materials;
     }
 
+    public static System.Action<GameObject> Dress; // resimden önce modele kostüm giydiren fonksiyon (boş olabilir)
+
     private GameObject model;
     private bool isCharacter;
     private bool isSitting;
@@ -79,6 +81,7 @@ public class SpriteBaker : EditorWindow
 
             // Modeli istenen boya getir (boyu ayakta dururken ölçeriz, oturunca kısalmasın diye)
             float currentHeight = WorldBounds(CollectParts(root, tempMeshes)).size.y;
+            Dress?.Invoke(instance);
             root.transform.localScale = Vector3.one * (height / currentHeight);
             if (isSitting)
             {
