@@ -166,7 +166,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShopSection
   game: {fileID: 1825572327}
-  openDay: 3
+  openDay: 5
   closedContent: {fileID: 81844527}
   openContent: {fileID: 1392270153}
   sign: {fileID: 944238365}
@@ -9637,7 +9637,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShopSection
   game: {fileID: 1825572327}
-  openDay: 2
+  openDay: 3
   closedContent: {fileID: 1668094012}
   openContent: {fileID: 954961403}
   sign: {fileID: 2110170715}
@@ -17324,9 +17324,11 @@ MonoBehaviour:
   thieves: {fileID: 375245963}
   starLost: 0.85
   robbed: 1
-  caught: 0.5
+  thiefHit: 0.45
+  thiefFainted: 0.7
   robbedStop: 0.08
-  caughtStop: 0.1
+  hitPause: 0.06
+  faintPause: 0.12
 --- !u!114 &1077902664
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23588,6 +23590,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6d06b8797f7ef5e4395c042e73632349, type: 2}
   - {fileID: 11400000, guid: 16aa245fd88fc0348b414332add17917, type: 2}
   - {fileID: 11400000, guid: 28cf3f073c09735448d7f819acb34d91, type: 2}
+  - {fileID: 11400000, guid: 7aa38050c60151f458a3ad85a0c91ce6, type: 2}
+  - {fileID: 11400000, guid: 38e25c53c486d19418773857fc5fad71, type: 2}
+  - {fileID: 11400000, guid: ff236651ad7136d4ea557b1ef915c5f5, type: 2}
   startDay: 1
   wallet: {fileID: 100427838}
   reputation: {fileID: 1825572328}
