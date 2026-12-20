@@ -34687,7 +34687,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7aa38050c60151f458a3ad85a0c91ce6, type: 2}
   - {fileID: 11400000, guid: 38e25c53c486d19418773857fc5fad71, type: 2}
   - {fileID: 11400000, guid: ff236651ad7136d4ea557b1ef915c5f5, type: 2}
-  startDay: 3
+  startDay: 1
   wallet: {fileID: 100427838}
   reputation: {fileID: 1825572328}
   customers: {fileID: 1151557920}
