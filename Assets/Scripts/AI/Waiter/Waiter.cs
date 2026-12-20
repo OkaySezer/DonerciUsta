@@ -10,6 +10,7 @@ using UnityEngine;
 //                                      └──başkası temizledi──┴──▶ Waiting
 //
 // Kirli masaları "bilmez", GÖRMESİ gerekir: menzilinde olmalı ve arada engel olmamalı (Perception2D).
+// Boşuna dolaşmaz: müşteri alan masalardan göremediği varsa gidip bakar, hepsini görüyorsa yerinde bekler.
 [RequireComponent(typeof(PathFollower))]
 [RequireComponent(typeof(Perception2D))]
 [RequireComponent(typeof(CharacterFacing))]
@@ -19,8 +20,7 @@ public class Waiter : MonoBehaviour
     public enum State { Patrolling, Waiting, GoingToTable, Cleaning }
 
     [SerializeField] private AStarPathfinder pathfinder;  // yol bulucu (Grid üzerinde)
-    [SerializeField] private float waitTime = 2f;         // gezinirken her noktada ne kadar durur
-    [SerializeField] private float patrolRange = 5f;      // gezinmek için ne kadar uzağa gider
+    [SerializeField] private float waitTime = 2f;         // bir masanın yanında en az ne kadar durur
     [SerializeField] private float cleanTime = 3f;        // bir masayı kaç saniyede temizler
     [SerializeField] private float lookInterval = 0.25f;  // kaç saniyede bir etrafına bakar
 
@@ -38,6 +38,15 @@ public class Waiter : MonoBehaviour
     private GridManager grid;
     private Table[] tables;     // dükkandaki masalar (bakabileceği şeyler)
     private Table targetTable;  // temizlemeye gittiği masa
+    private Table tableToLeave; // az önce temizledi: sandalyenin önünden çekilmesi gereken masa
+    private readonly Dictionary<Table, float> lastSeen = new Dictionary<Table, float>(); // masayı en son ne zaman gördü
+
+    // Bir masaya bakarken durulabilecek yerler (masadan kaç kare ötede). Sandalyeler sağda solda, onları kapatmaz.
+    private static readonly Vector2[] standOffsets =
+    {
+        new Vector2(0f, -2f), new Vector2(-1f, -2f), new Vector2(1f, -2f),
+        new Vector2(0f, 2f), new Vector2(-1f, 2f), new Vector2(1f, 2f)
+    };
     private float timer;        // bekleme / temizleme sayacı
     private float lookTimer;
 
@@ -49,6 +58,7 @@ public class Waiter : MonoBehaviour
         eyes = GetComponent<Perception2D>();
         grid = pathfinder.GetComponent<GridManager>();
         tables = FindObjectsByType<Table>(FindObjectsSortMode.None); // oyun başında BİR KERE
+        foreach (Table table in tables) lastSeen[table] = -1f; // hiçbirini görmedi
     }
 
     private void OnEnable()  { follower.Arrived += OnArrived; }
@@ -88,6 +98,7 @@ public class Waiter : MonoBehaviour
                 if (timer <= 0f)
                 {
                     targetTable.CleanAll();
+                    tableToLeave = targetTable;
                     Debug.Log(name + " " + targetTable.name + " masasını temizledi.");
                     StartWaiting();
                 }
@@ -120,8 +131,9 @@ public class Waiter : MonoBehaviour
         float nearestDistance = Mathf.Infinity;
         foreach (Table table in tables)
         {
-            if (!table.HasDirtyPlate()) continue;          // temiz masa ilgilendirmez
             if (!eyes.CanSee(table.Collider)) continue;   // menzil dışında ya da arada engel var
+            lastSeen[table] = Time.time;                  // bu masaya baktı, aklına yaz
+            if (!table.HasDirtyPlate()) continue;         // temiz masa ilgilendirmez
 
             float distance = Vector2.Distance(transform.position, table.transform.position);
             if (distance < nearestDistance)
@@ -150,20 +162,58 @@ public class Waiter : MonoBehaviour
         Debug.Log(name + " kirli masayı gördü: " + table.name);
     }
 
+    // Beklemesi bitti: gidip bakması gereken bir masa var mı?
     private void StartPatrol()
     {
-        // Yakınlarda rastgele yürünebilir bir kare seç ve oraya yürü.
-        if (grid.TryGetRandomWalkable(transform.position, patrolRange, out Vector3 point))
+        Table table = ChooseTableToCheck();
+        if (table == null) table = tableToLeave; // bakacak yer yok: bari sandalyenin önünden çekil
+        tableToLeave = null;
+
+        if (table != null && TryFindPathNextTo(table, out List<Vector3> path))
         {
-            List<Vector3> path = pathfinder.FindPath(transform.position, point);
-            if (path != null && path.Count > 0)
+            CurrentState = State.Patrolling;
+            follower.Follow(path);
+            return;
+        }
+        StartWaiting(); // her şey gözünün önünde, boşuna dolaşma
+    }
+
+    // Müşteri alan ama şu an GÖREMEDİĞİ masalardan, en uzun süredir bakmadığını seçer. Yoksa null.
+    private Table ChooseTableToCheck()
+    {
+        Table oldest = null;
+        foreach (Table table in tables)
+        {
+            if (!table.InUse) continue;                 // boş masaya bakmaya gerek yok
+            if (eyes.CanSee(table.Collider)) continue;  // zaten görüyor
+            if (oldest == null || lastSeen[table] < lastSeen[oldest]) oldest = table;
+        }
+        return oldest;
+    }
+
+    // Masanın çevresindeki yürünebilir yerlerden en yakınına yol bulur.
+    private bool TryFindPathNextTo(Table table, out List<Vector3> path)
+    {
+        path = null;
+        float nearest = Mathf.Infinity;
+        Vector3 best = Vector3.zero;
+        foreach (Vector2 offset in standOffsets)
+        {
+            Vector3Int cell = grid.WorldToCell(table.transform.position + (Vector3)offset);
+            if (!grid.IsWalkable(cell)) continue;
+
+            Vector3 point = grid.CellToWorld(cell);
+            float distance = Vector2.Distance(transform.position, point);
+            if (distance < nearest)
             {
-                CurrentState = State.Patrolling;
-                follower.Follow(path);
-                return;
+                nearest = distance;
+                best = point;
             }
         }
-        StartWaiting(); // uygun yer bulamadı, biraz bekleyip yine dener
+        if (nearest == Mathf.Infinity) return false;
+
+        path = pathfinder.FindPath(transform.position, best);
+        return path != null && path.Count > 0;
     }
 
     private void StartWaiting()

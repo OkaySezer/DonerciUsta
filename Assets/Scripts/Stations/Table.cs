@@ -81,6 +81,17 @@ public class Table : MonoBehaviour, IInteractable
         return false;
     }
 
+    // Masa kullanılıyor mu? (Bir sandalyesi dolu, ayrılmış ya da kirli.) Garson hangi masalara bakacağını buradan bilir.
+    public bool InUse
+    {
+        get
+        {
+            foreach (Seat seat in plates.Keys)
+                if (!seat.IsFree) return true;
+            return false;
+        }
+    }
+
     // Kirli tabağı olan ilk sandalye (garson temizlemek için oraya yürür). Yoksa null.
     public Seat GetDirtySeat()
     {
