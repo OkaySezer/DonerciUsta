@@ -42,7 +42,7 @@ public class Customer : MonoBehaviour, IInteractable
     private PatienceBar patienceBar;
     private Seat seat;            // bize ayrılan sandalye
     private float eatTimer;
-    private int payment;          // yemek bitince ödeyeceği para (fiyat + bahşiş)
+    private int tip;              // yemek bitince masada bırakacağı bahşiş
 
     // Oturunca durulacak yer: sandalyenin tam üstü, bir tık önü.
     // (Ayak hizası sandalyeden azıcık aşağıda olunca sandalyenin ÖNÜNE çizilir.)
@@ -108,7 +108,8 @@ public class Customer : MonoBehaviour, IInteractable
                 eatTimer -= Time.deltaTime;
                 if (eatTimer <= 0f)
                 {
-                    shop.Wallet.Add(payment); // yemeğin parasını (ve bahşişi) öde
+                    shop.Wallet.Add(Order.Price); // yemeğin parası doğrudan kasaya
+                    shop.LeaveTip(tip, seat);     // bahşiş masada kalır, usta gelip toplar
                     seat.MakeDirty();         // masada kirli tabağını bırakır
                     Leave();
                 }
@@ -210,8 +211,7 @@ public class Customer : MonoBehaviour, IInteractable
             return;
         }
 
-        int tip = Mathf.RoundToInt(CalculateTip() * shop.TipMultiplier);
-        payment = Order.Price + tip; // parayı yemeği bitirince öder
+        tip = Mathf.RoundToInt(CalculateTip() * shop.TipMultiplier); // ne kadar memnun? (yemeği bitirince bırakır)
 
         carry.Clear();          // ustanın eli boşalır
         CloseOrder();           // balon ve şeritteki kart kaybolur

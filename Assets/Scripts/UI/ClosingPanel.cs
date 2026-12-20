@@ -28,6 +28,7 @@ public class ClosingPanel : MonoBehaviour
     {
         game.StateChanged += OnStateChanged;
         customers.InsideChanged += Refresh;
+        customers.TipsChanged += Refresh;
         seats.DirtyChanged += Refresh;
     }
 
@@ -35,6 +36,7 @@ public class ClosingPanel : MonoBehaviour
     {
         game.StateChanged -= OnStateChanged;
         customers.InsideChanged -= Refresh;
+        customers.TipsChanged -= Refresh;
         seats.DirtyChanged -= Refresh;
     }
 
@@ -58,8 +60,11 @@ public class ClosingPanel : MonoBehaviour
         if (!panel.gameObject.activeSelf) return;
 
         int waiting = customers.InsideCount;
-        customerLabel.text = waiting > 0 ? $"İçeride {waiting} müşteri var, servise devam!" : "Bütün müşteriler gitti.";
-        customerLabel.color = waiting > 0 ? waitingColor : doneColor;
+        int tips = customers.LooseTips;
+        if (waiting > 0) customerLabel.text = $"İçeride {waiting} müşteri var, servise devam!";
+        else if (tips > 0) customerLabel.text = $"Masalarda {tips} bahşiş kaldı, topla!"; // toplanmayan bahşiş yanar
+        else customerLabel.text = "Bütün müşteriler gitti.";
+        customerLabel.color = waiting > 0 || tips > 0 ? waitingColor : doneColor;
 
         int dirty = seats.DirtyCount;
         dirtyLabel.text = dirty > 0

@@ -37,6 +37,8 @@ public class GridManager : MonoBehaviour
         Vector2 center = floor.GetCellCenterWorld(cell);
         foreach (Collider2D hit in Physics2D.OverlapBoxAll(center, Vector2.one * checkSize, 0f))
         {
+            if (hit.isTrigger) continue; // görünmez alanlar (kapı, bahşiş) yolu kapatmaz
+
             // Rigidbody'si olanlar (usta, müşteri) hareket eder, onları engel sayma
             if (hit.attachedRigidbody == null) return true;
         }

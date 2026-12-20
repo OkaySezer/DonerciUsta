@@ -21,8 +21,11 @@ public class CustomerSpawner : MonoBehaviour
     [SerializeField] private Transform door;            // kapının İÇ tarafı (çıkarken buraya yürünür)
 
     [SerializeField] private float firstDelay = 2f;     // oyun başlayınca ilk müşteri (sonrakiler gün kartından)
+    [SerializeField] private TipPickup tipPrefab;       // masada bırakılan bahşiş
     [SerializeField] private Upgrade patienceUpgrade;   // "Güler Yüz" güçlendirmesi
     [SerializeField] private Upgrade tipUpgrade;        // "Bahşiş Kavanozu" güçlendirmesi
+
+    [SerializeField] private float tipSideOffset = 0.42f; // bahşiş masanın ortasından ne kadar yana bırakılır
 
     private float timer;
     private int spawnCount;
@@ -35,6 +38,29 @@ public class CustomerSpawner : MonoBehaviour
     public void ReportDone(Customer customer)
     {
         if (inside.Remove(customer)) InsideChanged?.Invoke();
+    }
+
+    public int LooseTips { get; private set; } // masalarda duran, toplanmamış bahşiş sayısı
+    public event Action TipsChanged;
+
+    // Müşteri kalkarken bahşişini masanın kendi tarafına bırakır.
+    public void LeaveTip(int amount, Seat seat)
+    {
+        if (amount <= 0) return; // çok bekleyen müşteri bahşiş vermez
+
+        float side = seat.FacesRight ? -1f : 1f;
+        Vector3 place = seat.Table.transform.position + new Vector3(side * tipSideOffset, -0.02f, 0f);
+        TipPickup tip = Instantiate(tipPrefab, place, Quaternion.identity);
+        tip.Setup(amount, wallet);
+        tip.Collected += OnTipCollected;
+        LooseTips++;
+        TipsChanged?.Invoke();
+    }
+
+    private void OnTipCollected(TipPickup tip)
+    {
+        LooseTips--;
+        TipsChanged?.Invoke();
     }
 
     // Müşteriler bunları buradan okur.
