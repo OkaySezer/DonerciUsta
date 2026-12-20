@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -5,6 +6,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Random = UnityEngine.Random; // System'in de Random'ı var, Unity'ninkini kullan
 
 // Gün sonundaki güçlendirme dükkanı.
 //
@@ -17,9 +19,9 @@ public class ShopPanel : MonoBehaviour
     [SerializeField] private Upgrade[] upgrades;       // kutudan çıkabilecek her şey
 
     [Header("Kutu")]
-    [SerializeField] private int basePrice = 150;      // ilk kutunun fiyatı
-    [SerializeField] private int priceStepToday = 150; // bugün açılan her kutu sıradakini bu kadar pahalılaştırır (yarın sıfırlanır)
-    [SerializeField] private int priceStepTotal = 25;  // alınan her güçlendirme fiyatı kalıcı olarak bu kadar artırır
+    [SerializeField] private int basePrice = 100;      // ilk kutunun fiyatı
+    [SerializeField] private int priceStepToday = 60;  // bugün açılan her kutu sıradakini bu kadar pahalılaştırır (yarın sıfırlanır)
+    [SerializeField] private int priceStepTotal = 5;   // alınan her güçlendirme fiyatı kalıcı olarak bu kadar artırır
     [SerializeField] private int choiceCount = 3;      // kutudan kaç seçenek çıkar
 
     [Header("Ekran")]
@@ -49,6 +51,9 @@ public class ShopPanel : MonoBehaviour
     private int openedToday; // bugün açılan kutu (sahne her gün yeniden yüklendiği için kendiliğinden sıfırlanır)
 
     private int Price => basePrice + priceStepToday * openedToday + priceStepTotal * PlayerProgress.TotalLevels;
+
+    public event Action BoxOpened;    // kutuya para verildi, açılıyor
+    public event Action UpgradeTaken; // bir kart seçildi
 
     private void Awake()
     {
@@ -108,6 +113,7 @@ public class ShopPanel : MonoBehaviour
         if (!PlayerProgress.TrySpend(Price)) return;
 
         openedToday++;
+        BoxOpened?.Invoke();
         // Animasyon bitene kadar hiçbir düğmeye basılamasın.
         buyButton.interactable = false;
         nextDayButton.interactable = false;
@@ -172,6 +178,7 @@ public class ShopPanel : MonoBehaviour
     {
         foreach (UpgradeCard card in cards) card.SetChoosable(false);
         PlayerProgress.AddLevel(chosen.Upgrade);
+        UpgradeTaken?.Invoke();
         game.SaveProgress(); // alınan güçlendirme kayda geçsin
         StartCoroutine(TakeCard(chosen));
     }

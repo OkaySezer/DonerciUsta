@@ -205,6 +205,7 @@ public class Customer : MonoBehaviour, IInteractable
         {
             // Yanlış sipariş: müşteri almaz ve sabrı bir parça birden düşer.
             Debug.Log(name + ": Bu benim siparişim değil!");
+            shop.ReportOrderRejected();
             ChangePatience(-wrongOrderPenalty);
             return;
         }
@@ -215,6 +216,7 @@ public class Customer : MonoBehaviour, IInteractable
         carry.Clear();          // ustanın eli boşalır
         CloseOrder();           // balon ve şeritteki kart kaybolur
         CurrentState = State.Eating;
+        shop.ReportOrderServed();
         eatTimer = eatTime;     // yemek süresi başlar
         Debug.Log(name + " siparişini aldı, yiyor. (bahşiş: " + tip + ")");
     }

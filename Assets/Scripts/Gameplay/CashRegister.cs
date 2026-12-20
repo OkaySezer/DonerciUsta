@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 // Tezgahın üstündeki yazar kasa. Parayı tutmaz (onu Wallet tutar), hırsızın hedefi budur.
@@ -11,6 +12,8 @@ public class CashRegister : MonoBehaviour
     private SpriteRenderer sr;
     private bool alarm;
 
+    public event Action<bool> AlarmChanged; // alarm başladı ya da sustu (ses dinler)
+
     public Vector3 StandPoint => standPoint.position;
 
     private void Awake()
@@ -20,6 +23,7 @@ public class CashRegister : MonoBehaviour
 
     public void SetAlarm(bool on)
     {
+        if (on != alarm) AlarmChanged?.Invoke(on);
         alarm = on;
         if (!on) sr.color = Color.white;
     }

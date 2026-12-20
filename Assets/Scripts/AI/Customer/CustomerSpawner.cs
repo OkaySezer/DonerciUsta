@@ -52,8 +52,14 @@ public class CustomerSpawner : MonoBehaviour
     public event Action<Customer> OrderOpened;  // müşteri oturdu, sipariş verdi
     public event Action<Customer> OrderClosed;  // yemeği geldi ya da sinirlenip gitti
 
+    public event Action OrderServed;            // doğru sipariş teslim edildi
+    public event Action OrderRejected;          // yanlış sipariş getirildi
+
     public void ReportOrderOpened(Customer customer) { OrderOpened?.Invoke(customer); }
     public void ReportOrderClosed(Customer customer) { OrderClosed?.Invoke(customer); }
+
+    public void ReportOrderServed() { OrderServed?.Invoke(); }
+    public void ReportOrderRejected() { OrderRejected?.Invoke(); }
 
     private void Start()
     {
