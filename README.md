@@ -1,0 +1,135 @@
+# Dönerci Usta
+
+A top-down 2D game about running a döner shop. Prepare the orders, keep the tables clean, stop the thief from reaching the cash register, and hit the money goal on all six days.
+
+**CSE 4213 Game Programming – Final Project** · **Track: 2D** · Unity 6.3 LTS (6000.3.30f1) · Okay Sezer
+
+- **[Download the Windows build](https://github.com/OkaySezer/DonerciUsta/releases/download/v1.0/DonerciUsta-Windows.zip)**: unzip it and run `DonerciUsta.exe`
+- **[Watch the gameplay video](https://github.com/OkaySezer/DonerciUsta/releases/download/v1.0/DonerciUsta-Gameplay.mp4)** (2:16)
+
+The in-game text is in Turkish.
+
+![Main menu](docs/menu.png)
+
+| Service | Collecting tips |
+|---|---|
+| ![Customers and the waiter](docs/servis.png) | ![The player collecting a tip](docs/bahsis.png) |
+
+## How to play
+
+1. A customer comes in, sits on a free seat and orders. The order is shown above the customer and on the strip at the top of the screen.
+2. Pick up the flatbread, the meat and, if ordered, the ayran. Hold the button to cut the döner.
+3. Bring the order to the customer. Faster service means a bigger tip. Walk up to the table to collect it.
+4. Nobody can sit at a dirty table. You can clean it yourself, and the waiter helps.
+5. From day 3 on, a thief shows up. Catch him before he empties the register.
+6. The door closes at 22:00. Serve the remaining customers, end the day and spend your savings on upgrades.
+
+**Win:** reach the money goal on all six days.
+**Lose:** every customer who leaves angry costs one star, and the shop closes when all five are gone. If the goal is missed at the end of a day, that day is played again.
+
+## Controls
+
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Move | WASD / arrow keys | Left stick |
+| Pick up, serve, cut, clean, hit the thief | E (hold to cut and clean) | Y |
+| Dash | Space | X |
+| Pause | ESC | Start |
+
+## Opening the project
+
+1. Open the project with Unity **6000.3.30f1**.
+2. Open the scene `Assets/Scenes/MainMenu` and press Play.
+
+## Features mapped to the rubric
+
+### NPC and enemy AI (25)
+
+There are three NPC types, each with its own state machine.
+
+| NPC | States | Code |
+|---|---|---|
+| Customer | WalkingToSeat, Seated, Eating, Leaving | [Customer.cs](Assets/Scripts/AI/Customer/Customer.cs) |
+| Waiter | Patrolling, Waiting, GoingToTable, Cleaning | [Waiter.cs](Assets/Scripts/AI/Waiter/Waiter.cs) |
+| Thief | Sneaking, Stealing, Fleeing, Stunned, Fainted, Leaving | [Thief.cs](Assets/Scripts/AI/Thief/Thief.cs) |
+
+- **Pathfinding:** A* on a grid built from the Tilemap. [GridManager.cs](Assets/Scripts/AI/GridManager.cs), [AStarPathfinder.cs](Assets/Scripts/AI/AStarPathfinder.cs), [PathFollower.cs](Assets/Scripts/AI/PathFollower.cs)
+- **Detection:** range plus line of sight with `Physics2D.LinecastAll`. The waiter notices a dirty table, and the thief notices the player, only when nothing blocks the view. [Perception2D.cs](Assets/Scripts/AI/Perception2D.cs)
+- **Tuning:** speeds, sight range and timings are set in the Inspector. Customer and thief frequency come from the day cards (ScriptableObjects).
+
+### Player control and game feel (15)
+
+- New Input System with keyboard and gamepad support
+- Acceleration and stopping driven by an AnimationCurve: [PlayerMovement.cs](Assets/Scripts/Player/PlayerMovement.cs)
+- Dash with stamina and input buffering: [PlayerDash.cs](Assets/Scripts/Player/PlayerDash.cs)
+- Screen shake and hit-stop: [CameraShake.cs](Assets/Scripts/Feel/CameraShake.cs), [HitStop.cs](Assets/Scripts/Feel/HitStop.cs)
+- Control hints that teach the buttons on the first day: [ControlHints.cs](Assets/Scripts/UI/ControlHints.cs)
+
+### Core loop and game state (10)
+
+- One manager controls every transition: Playing, Closing, Paused, DayComplete, DayFailed, GameOver. [GameStateManager.cs](Assets/Scripts/Core/GameStateManager.cs)
+- Main menu, pause, game over, restart, and continuing from a save
+
+### Level design (10)
+
+The shop is built with Tilemap and grows as the days go by. Areas that are not open yet are closed off with barrier tape.
+
+| Day | Goal | Open area | Tables | Thief |
+|---|---|---|---|---|
+| 1 | 500 | Main room | 3 | No |
+| 2 | 600 | Main room | 3 | No |
+| 3 | 700 | + Back room | 5 | Every 55 s |
+| 4 | 800 | + Back room | 5 | Every 50 s |
+| 5 | 950 | + Garden | 8 | Every 45 s |
+| 6 | 1100 | + Garden | 8 | Every 40 s |
+
+The settings of each day are in `Assets/Data/Days`: [DayConfig.cs](Assets/Scripts/Core/DayConfig.cs), [ShopSection.cs](Assets/Scripts/Core/ShopSection.cs)
+
+### 2D physics and interaction (8)
+
+- Rigidbody2D movement, colliders on walls and counters, trigger areas
+- Sliding door that opens through a trigger: [AutoDoor.cs](Assets/Scripts/Gameplay/AutoDoor.cs)
+- Tips that are picked up by walking close: [TipPickup.cs](Assets/Scripts/Gameplay/TipPickup.cs)
+- Counters, tables, the trash bin, customers and the thief all share one interface: [IInteractable.cs](Assets/Scripts/Stations/IInteractable.cs)
+
+### UI and HUD (8)
+
+- Money and goal, stars, clock, day, stamina, order strip and patience bars
+- Money, stars, clock and orders are updated by events: [MoneyText.cs](Assets/Scripts/UI/MoneyText.cs), [OrderBoard.cs](Assets/Scripts/UI/OrderBoard.cs)
+- Menus can be navigated with keyboard and gamepad
+
+### Visuals and animation (7)
+
+- All characters share one Animator: idle, walk, run, carry, work, sit, hit and faint. [CharacterAnimator.cs](Assets/Scripts/Gameplay/CharacterAnimator.cs)
+- Hit stars, money sparkles, döner steam and a dash trail
+
+### Audio (5)
+
+- Menu and shop music, 27 sound effect files
+- Separate music and effects volume in the main menu and the pause screen: [GameAudio.cs](Assets/Scripts/Audio/GameAudio.cs), [SoundBank.cs](Assets/Scripts/Audio/SoundBank.cs)
+
+### Code architecture (7)
+
+- Small scripts, each with a single job
+- Days, recipes, ingredients, upgrades, character looks and sounds are ScriptableObjects in `Assets/Data`
+- Systems are connected through events. For example, the wallet knows nothing about sound; `GameAudio` listens to the wallet.
+- The commit history follows the project feature by feature
+
+### Build, stability and performance (5)
+
+- Standalone Windows build, linked at the top of this page
+- An automated, sped-up run through all six days of the build finished with no errors or warnings in the log. Day 6 averaged about 1300 FPS with the frame limit off (1280×720, RTX 3050 Ti Laptop).
+
+## Credits
+
+| Asset | Used for | License |
+|---|---|---|
+| [Kenney – Mini Characters](https://kenney.nl/assets/mini-characters) | Character models and animations | CC0 |
+| [KayKit – Restaurant Bits](https://kaylousberg.itch.io/restaurant-bits) | Shop furniture and food | CC0 |
+| Liberation Sans (ships with TextMesh Pro) | Text | SIL Open Font License |
+
+The 3D models were turned into 2D sprites with an Editor tool in this project. The clothes of the player and the thief were also added with these tools. The music and sound effects were generated with code for this project; no ready-made sound files were used. No complete game template or kit was used.
+
+## Use of AI
+
+I used Anthropic's **Claude Code** in this project. Most of the code, including the NPC logic, as well as the sounds and some of the visuals, was written or generated by Claude at my request. The game idea, the design decisions, the difficulty balancing and the playtesting are mine.
