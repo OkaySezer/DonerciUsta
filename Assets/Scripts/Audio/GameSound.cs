@@ -25,5 +25,7 @@ public enum GameSound
     Click = 20,
     Move = 21,         // menüde düğmeler arasında gezinme
     BoxOpened = 22,    // güçlendirme kutusu
-    UpgradeTaken = 23
+    UpgradeTaken = 23,
+    Meow = 24,
+    Shoo = 25          // "Pışt pışt!"
 }

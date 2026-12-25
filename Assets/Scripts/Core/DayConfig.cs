@@ -16,6 +16,8 @@ public class DayConfig : ScriptableObject
 
     [SerializeField] private float thiefInterval = 0f; // kaç saniyede bir hırsız gelir (0 = bu gün gelmez)
 
+    [SerializeField] private float catInterval = 0f;   // kaç saniyede bir kedi gelir (0 = bu gün gelmez)
+
     [Header("Müşteriler")]
     [SerializeField] private float minCustomerDelay = 6f;   // iki müşteri arası en az kaç saniye
     [SerializeField] private float maxCustomerDelay = 10f;  // iki müşteri arası en çok kaç saniye
@@ -41,6 +43,7 @@ public class DayConfig : ScriptableObject
     public int MoneyGoal => moneyGoal;
     public int StartStars => startStars;
     public float ThiefInterval => thiefInterval;
+    public float CatInterval => catInterval;
     public float MinCustomerDelay => minCustomerDelay;
     public float MaxCustomerDelay => maxCustomerDelay;
     public int Rent => rent;

@@ -19,6 +19,7 @@ MonoBehaviour:
   moneyGoal: 700
   startStars: 5
   thiefInterval: 55
+  catInterval: 50
   minCustomerDelay: 6.5
   maxCustomerDelay: 10.5
   patienceMultiplier: 1

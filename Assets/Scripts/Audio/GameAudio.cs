@@ -14,6 +14,7 @@ public class GameAudio : MonoBehaviour
     [SerializeField] private Reputation reputation;
     [SerializeField] private SeatManager seats;
     [SerializeField] private ThiefSpawner thieves;
+    [SerializeField] private CatSpawner cats;
     [SerializeField] private CashRegister register;
     [SerializeField] private PlayerCarry carry;
     [SerializeField] private PlayerInteract interact;
@@ -37,6 +38,8 @@ public class GameAudio : MonoBehaviour
         thieves.Robbed += OnRobbed;
         thieves.ThiefHit += OnThiefHit;
         thieves.ThiefFainted += OnThiefFainted;
+        cats.Meowed += OnMeowed;
+        cats.Shooed += OnShooed;
         register.AlarmChanged += OnAlarmChanged;
         carry.Changed += OnCarryChanged;
         interact.HoldChanged += OnHoldChanged;
@@ -60,6 +63,8 @@ public class GameAudio : MonoBehaviour
         thieves.Robbed -= OnRobbed;
         thieves.ThiefHit -= OnThiefHit;
         thieves.ThiefFainted -= OnThiefFainted;
+        cats.Meowed -= OnMeowed;
+        cats.Shooed -= OnShooed;
         register.AlarmChanged -= OnAlarmChanged;
         carry.Changed -= OnCarryChanged;
         interact.HoldChanged -= OnHoldChanged;
@@ -146,6 +151,11 @@ public class GameAudio : MonoBehaviour
     private void OnRobbed()              { player.Play(GameSound.Robbed); }
     private void OnThiefHit()            { player.Play(GameSound.Punch); }
     private void OnThiefFainted()        { player.Play(GameSound.ThiefFainted); }
+
+    // ---------- Kedi ----------
+
+    private void OnMeowed() { player.Play(GameSound.Meow); }
+    private void OnShooed() { player.Play(GameSound.Shoo); }
 
     // ---------- Güçlendirme dükkanı ----------
 

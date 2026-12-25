@@ -40,6 +40,23 @@ public class CustomerSpawner : MonoBehaviour
         if (inside.Remove(customer)) InsideChanged?.Invoke();
     }
 
+    // Bu masada siparişini bekleyen müşteri var mı?
+    public bool HasWaiting(Table table)
+    {
+        foreach (Customer customer in inside)
+            if (customer.IsWaiting && customer.Table == table) return true;
+        return false;
+    }
+
+    // Bekleyen müşterisi olan rastgele bir masa (except hariç). Yoksa null. Kedi buradan masa seçer.
+    public Table FindWaitingTable(Table except)
+    {
+        List<Table> tables = new List<Table>();
+        foreach (Customer customer in inside)
+            if (customer.IsWaiting && customer.Table != except) tables.Add(customer.Table);
+        return tables.Count == 0 ? null : tables[Random.Range(0, tables.Count)];
+    }
+
     public int LooseTips { get; private set; } // masalarda duran, toplanmamış bahşiş sayısı
     public event Action TipsChanged;
 

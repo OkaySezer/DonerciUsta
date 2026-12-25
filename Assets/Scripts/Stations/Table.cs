@@ -15,6 +15,7 @@ public class Table : MonoBehaviour, IInteractable
     private readonly Dictionary<Seat, GameObject> plates = new Dictionary<Seat, GameObject>();
 
     public int Number => number;
+    public bool HasCat { get; set; }                 // dibinde kedi oturuyor mu? (kedi yazar, müşteriler okur)
     public Collider2D Collider { get; private set; } // garson masayı bununla "görür"
 
     private void Awake()

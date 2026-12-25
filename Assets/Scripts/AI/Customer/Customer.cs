@@ -24,6 +24,8 @@ public class Customer : MonoBehaviour, IInteractable
     [SerializeField, Range(0f, 1f)]
     private float wrongOrderPenalty = 0.25f;                // yanlış siparişte sabrın ne kadarı gider
 
+    [SerializeField] private float catAnnoyance = 2f;       // masada kedi varken sabır kaç kat hızlı azalır
+
     [Header("Bahşiş")]
     [SerializeField] private int bigTip = 20;               // sabır yeşil bölgedeyken teslim
     [SerializeField] private int smallTip = 10;             // sabır sarı bölgedeyken teslim
@@ -34,6 +36,8 @@ public class Customer : MonoBehaviour, IInteractable
 
     public event Action<float> PatienceChanged; // sabır değişince haber verir (sipariş kartı dinler)
 
+    public Table Table => seat.Table;
+    public bool IsWaiting => CurrentState == State.Seated; // oturdu, siparişini bekliyor
     public int TableNumber => seat.Table.Number; // hangi masada oturuyor?
 
     private CustomerSpawner shop; // dükkan bilgileri (yol bulucu, görevli, kasa, itibar, kapı)
@@ -103,8 +107,10 @@ public class Customer : MonoBehaviour, IInteractable
                 break;
 
             case State.Seated:
-                // Beklerken sabır yavaş yavaş azalır.
-                ChangePatience(-Time.deltaTime / (patienceTime * shop.PatienceMultiplier));
+                // Beklerken sabır yavaş yavaş azalır. Masanın dibinde kedi varsa daha hızlı.
+                float speed = seat.Table.HasCat ? catAnnoyance : 1f;
+                bubble.SetAngry(seat.Table.HasCat);
+                ChangePatience(-speed * Time.deltaTime / (patienceTime * shop.PatienceMultiplier));
                 break;
 
             case State.Eating:

@@ -3,10 +3,11 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Ekranın üstünde birkaç saniye görünen uyarı ("Hırsız kasada, koş!").
-// ThiefSpawner'ın Announced olayını dinler. Kötü haber kırmızı, iyi haber yeşil.
+// ThiefSpawner ve CatSpawner'ın Announced olayını dinler. Kötü haber kırmızı, iyi haber yeşil.
 public class AlertText : MonoBehaviour
 {
     [SerializeField] private ThiefSpawner thieves;
+    [SerializeField] private CatSpawner cats;
     [SerializeField] private Image panel;       // renkli kutu (açılıp kapanan kısım)
     [SerializeField] private TMP_Text label;
     [SerializeField] private float showTime = 3.5f;
@@ -16,8 +17,18 @@ public class AlertText : MonoBehaviour
     private float timer;
 
     private void Awake()     { panel.gameObject.SetActive(false); }
-    private void OnEnable()  { thieves.Announced += Show; }
-    private void OnDisable() { thieves.Announced -= Show; }
+
+    private void OnEnable()
+    {
+        thieves.Announced += Show;
+        cats.Announced += Show;
+    }
+
+    private void OnDisable()
+    {
+        thieves.Announced -= Show;
+        cats.Announced -= Show;
+    }
 
     private void Show(string message, bool goodNews)
     {

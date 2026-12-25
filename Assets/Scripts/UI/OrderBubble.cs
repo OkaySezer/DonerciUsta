@@ -7,6 +7,7 @@ public class OrderBubble : MonoBehaviour
 {
     [SerializeField] private GameObject visuals;      // balon + resimler (açıp kapatmak için)
     [SerializeField] private SpriteRenderer[] slots;  // malzeme resimlerinin konduğu yerler
+    [SerializeField] private GameObject angryMark;    // kedi rahatsız ederken görünen sinir işareti
 
     private void Awake()
     {
@@ -20,6 +21,11 @@ public class OrderBubble : MonoBehaviour
             slots[i].sprite = i < order.Ingredients.Count ? order.Ingredients[i].Icon : null;
         }
         visuals.SetActive(true);
+    }
+
+    public void SetAngry(bool angry)
+    {
+        angryMark.SetActive(angry);
     }
 
     public void Hide()

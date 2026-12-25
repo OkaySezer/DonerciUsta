@@ -28,6 +28,8 @@ public class ThiefSpawner : MonoBehaviour
     public event Action ThiefHit;     // usta hırsıza vurdu
     public event Action ThiefFainted; // hırsız bayıldı
 
+    public bool HasThief => current != null;
+
     // Hırsız bunları buradan okur.
     public AStarPathfinder Pathfinder => pathfinder;
     public Wallet Wallet => wallet;
