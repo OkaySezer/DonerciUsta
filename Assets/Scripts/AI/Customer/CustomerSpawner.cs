@@ -111,7 +111,8 @@ public class CustomerSpawner : MonoBehaviour
         spawnCount++;
         customer.name = "Musteri " + spawnCount; // Hierarchy'de "Musteri 1, 2, 3..." görünsün
 
-        Recipe order = menu[Random.Range(0, menu.Length)]; // menüden rastgele bir sipariş
+        Recipe recipe = menu[Random.Range(0, menu.Length)]; // menüden rastgele bir yemek
+        Order order = new Order(recipe, game.Day.Extras, game.Day.ExtraChance); // + canının istediği ekstralar
         customer.Setup(this, order);
         inside.Add(customer);
         InsideChanged?.Invoke();

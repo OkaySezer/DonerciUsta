@@ -51,6 +51,14 @@ public class GameStateManager : MonoBehaviour
         GameScenes.LoadShop();
     }
 
+    // Bu ekstra ilk kaçıncı gün geliyor? (Kapalı tezgahın tabelasında yazar. Hiç gelmiyorsa 0.)
+    public int FirstDayWith(Ingredient extra)
+    {
+        for (int i = 0; i < days.Length; i++)
+            if (days[i].HasExtra(extra)) return i + 1;
+        return 0;
+    }
+
     private void Start()
     {
         TimeLeft = Day.Duration;

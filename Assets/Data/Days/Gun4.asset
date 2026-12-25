@@ -22,6 +22,11 @@ MonoBehaviour:
   minCustomerDelay: 6
   maxCustomerDelay: 9.5
   patienceMultiplier: 1
+  extras:
+  - {fileID: 11400000, guid: a1d0c0de000000000000000000000002, type: 2}
+  - {fileID: 11400000, guid: a1d0c0de000000000000000000000004, type: 2}
+  - {fileID: 11400000, guid: a1d0c0de000000000000000000000006, type: 2}
+  extraChance: 0.5
   rent: 150
   waiterWage: 100
   ingredientShare: 0.2

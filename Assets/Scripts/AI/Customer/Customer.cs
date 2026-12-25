@@ -29,7 +29,7 @@ public class Customer : MonoBehaviour, IInteractable
     [SerializeField] private int smallTip = 10;             // sabır sarı bölgedeyken teslim
 
     public State CurrentState { get; private set; }
-    public Recipe Order { get; private set; } // ne istiyor?
+    public Order Order { get; private set; } // ne istiyor?
     public float Patience { get; private set; } // 1 = sabır dolu, 0 = sabır bitti
 
     public event Action<float> PatienceChanged; // sabır değişince haber verir (sipariş kartı dinler)
@@ -63,7 +63,7 @@ public class Customer : MonoBehaviour, IInteractable
 
     // Spawner, müşteriyi oluşturur oluşturmaz çağırır.
     // (Prefab sahnedeki nesneleri tanıyamaz; dükkanın bilgilerini ona spawner verir.)
-    public void Setup(CustomerSpawner shop, Recipe order)
+    public void Setup(CustomerSpawner shop, Order order)
     {
         this.shop = shop;
         Order = order;

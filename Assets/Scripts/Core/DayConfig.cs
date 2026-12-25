@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // Bir iş gününün (level'ın) ayar kartı: ne kadar sürer, hedef ne, kaç yıldızla başlanır?
@@ -20,6 +22,11 @@ public class DayConfig : ScriptableObject
     [SerializeField, Range(0.3f, 1.5f)]
     private float patienceMultiplier = 1f;                  // müşteriler ne kadar sabırlı (0.8 = %20 daha sabırsız)
 
+    [Header("Ekstralar (marul, domates, soğan)")]
+    [SerializeField] private Ingredient[] extras = new Ingredient[0]; // bugün dükkanda olan ekstralar
+    [SerializeField, Range(0f, 1f)]
+    private float extraChance = 0.5f;                       // müşterinin her birini isteme ihtimali
+
     [Header("Gün sonu hesabı")]
     [SerializeField] private int rent = 100;                // dükkan kirası
     [SerializeField] private int waiterWage = 100;          // garsonun maaşı
@@ -40,5 +47,8 @@ public class DayConfig : ScriptableObject
     public int WaiterWage => waiterWage;
     public float IngredientShare => ingredientShare;
     public int CleanBonus => cleanBonus;
+    public IReadOnlyList<Ingredient> Extras => extras;
+    public float ExtraChance => extraChance;
+    public bool HasExtra(Ingredient ingredient) => Array.IndexOf(extras, ingredient) >= 0;
     public float PatienceMultiplier => patienceMultiplier;
 }

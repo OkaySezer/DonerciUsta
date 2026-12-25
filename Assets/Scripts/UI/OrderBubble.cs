@@ -13,11 +13,11 @@ public class OrderBubble : MonoBehaviour
         Hide(); // müşteri oturana kadar balon görünmesin
     }
 
-    public void Show(Recipe recipe)
+    public void Show(Order order)
     {
         for (int i = 0; i < slots.Length; i++)
         {
-            slots[i].sprite = i < recipe.Ingredients.Count ? recipe.Ingredients[i].Icon : null;
+            slots[i].sprite = i < order.Ingredients.Count ? order.Ingredients[i].Icon : null;
         }
         visuals.SetActive(true);
     }
