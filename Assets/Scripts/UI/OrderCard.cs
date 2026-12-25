@@ -27,6 +27,7 @@ public class OrderCard : MonoBehaviour
     public void Show(Customer customer)
     {
         this.customer = customer;
+        customer.PatienceChanged += OnPatienceChanged;
         tableLabel.text = "Masa " + customer.TableNumber;
 
         for (int i = 0; i < slots.Length; i++)
@@ -35,7 +36,13 @@ public class OrderCard : MonoBehaviour
             slots[i].gameObject.SetActive(used);
             if (used) SetIcon(slots[i], customer.Order.Ingredients[i].Icon);
         }
-        Refresh();
+        OnPatienceChanged(customer.Patience);
+    }
+
+    // Kart kaldırılınca müşteriyi dinlemeyi bırak.
+    private void OnDestroy()
+    {
+        if (customer != null) customer.PatienceChanged -= OnPatienceChanged;
     }
 
     // Resmi kendi boyunda ve kendi tutma noktasından (pivot) yerleştir.
@@ -48,15 +55,9 @@ public class OrderCard : MonoBehaviour
         image.rectTransform.anchoredPosition = Vector2.zero;
     }
 
-    private void Update()
+    // Kart müşteriye sormaz, müşteri "sabrım değişti" diye haber verir.
+    private void OnPatienceChanged(float patience)
     {
-        if (customer != null) Refresh();
-    }
-
-    // Sabır her an azaldığı için çubuğu her karede güncelle.
-    private void Refresh()
-    {
-        float patience = customer.Patience;
         fill.anchorMax = new Vector2(patience, 1f); // sağ kenarı sabır kadar ileride dursun
         fillImage.color = colors.Evaluate(patience);
 

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -30,6 +31,8 @@ public class Customer : MonoBehaviour, IInteractable
     public State CurrentState { get; private set; }
     public Recipe Order { get; private set; } // ne istiyor?
     public float Patience { get; private set; } // 1 = sabır dolu, 0 = sabır bitti
+
+    public event Action<float> PatienceChanged; // sabır değişince haber verir (sipariş kartı dinler)
 
     public int TableNumber => seat.Table.Number; // hangi masada oturuyor?
 
@@ -149,6 +152,7 @@ public class Customer : MonoBehaviour, IInteractable
     {
         Patience = Mathf.Clamp01(Patience + amount);
         patienceBar.Set(Patience);
+        PatienceChanged?.Invoke(Patience);
 
         if (Patience <= 0f)
         {

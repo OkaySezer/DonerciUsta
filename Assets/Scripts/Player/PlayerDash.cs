@@ -29,6 +29,7 @@ public class PlayerDash : MonoBehaviour
     public float Duration => duration;
     public float Stamina { get; private set; }                // 0 ile maxStamina arası (küsuratlı: 1.4 gibi)
 
+    public event Action<float> StaminaChanged; // stamina azaldı ya da doldu (gösterge dinler)
     public event Action Dashed;    // atılma başladı (iz efekti dinler)
     public event Action Exhausted; // tuşa basıldı ama stamina yok (gösterge kırmızı yanar)
 
@@ -65,12 +66,21 @@ public class PlayerDash : MonoBehaviour
     private void Refill()
     {
         refillTimer -= Time.fixedDeltaTime;
-        if (refillTimer <= 0f) Stamina = Mathf.Min(maxStamina, Stamina + staminaPerSecond * Time.fixedDeltaTime);
+        if (refillTimer <= 0f) SetStamina(Stamina + staminaPerSecond * Time.fixedDeltaTime);
+    }
+
+    // Stamina sadece buradan değişir. Zaten doluysa değer aynı kalır, kimseye haber gitmez.
+    private void SetStamina(float value)
+    {
+        value = Mathf.Clamp(value, 0f, maxStamina);
+        if (value == Stamina) return;
+        Stamina = value;
+        StaminaChanged?.Invoke(Stamina);
     }
 
     private void StartDash()
     {
-        Stamina -= 1f;
+        SetStamina(Stamina - 1f);
         refillTimer = refillDelay;
         bufferTimer = 0f;
         dashTimer = duration;
