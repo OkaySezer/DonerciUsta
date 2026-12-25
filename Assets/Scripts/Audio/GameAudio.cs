@@ -40,6 +40,7 @@ public class GameAudio : MonoBehaviour
         thieves.ThiefFainted += OnThiefFainted;
         cats.Meowed += OnMeowed;
         cats.Shooed += OnShooed;
+        cats.Called += OnCalled;
         register.AlarmChanged += OnAlarmChanged;
         carry.Changed += OnCarryChanged;
         interact.HoldChanged += OnHoldChanged;
@@ -65,6 +66,7 @@ public class GameAudio : MonoBehaviour
         thieves.ThiefFainted -= OnThiefFainted;
         cats.Meowed -= OnMeowed;
         cats.Shooed -= OnShooed;
+        cats.Called -= OnCalled;
         register.AlarmChanged -= OnAlarmChanged;
         carry.Changed -= OnCarryChanged;
         interact.HoldChanged -= OnHoldChanged;
@@ -156,6 +158,7 @@ public class GameAudio : MonoBehaviour
 
     private void OnMeowed() { player.Play(GameSound.Meow); }
     private void OnShooed() { player.Play(GameSound.Shoo); }
+    private void OnCalled() { player.Play(GameSound.CallCat); }
 
     // ---------- Güçlendirme dükkanı ----------
 

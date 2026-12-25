@@ -5,16 +5,19 @@ using UnityEngine;
 //
 //   GoingToTable ──vardı──▶ Annoying ──sıkıldı──▶ GoingToTable (başka masa)
 //        │                     │
-//        └──────"Pışt!"────────┴──▶ Leaving ──kapıdan çıktı──▶ (kaybolur)
+//        ├──"Pışt!" ya da et───┼──▶ Leaving ──kapıdan çıktı──▶ (kaybolur)
+//        └────"Pısı pısı!"─────┴──▶ Coming ──ustaya vardı, eti aldı──▶ Leaving
 //
 // Masanın dibine oturunca o masadaki müşterilerin sabrı daha hızlı azalır.
 // Usta E ile, garson da görürse yanına gidip kovar. Kimse kovmazsa birkaç masa gezip kendisi çıkar.
+// Ustanın elinde sadece et varsa E kediyi besler: eti ağzında götürür, o gün bir daha gelmez.
+// Kedi uzaktaysa E onu çağırır, kedi eti almaya kendisi gelir.
 [RequireComponent(typeof(PathFollower))]
 [RequireComponent(typeof(CharacterFacing))]
 [RequireComponent(typeof(CharacterAnimator))]
 public class Cat : MonoBehaviour, IInteractable
 {
-    public enum State { GoingToTable, Annoying, Leaving }
+    public enum State { GoingToTable, Annoying, Coming, Leaving }
 
     [SerializeField] private float walkSpeed = 2.6f;
     [SerializeField] private float fleeSpeed = 5f;      // kovulunca
@@ -23,6 +26,12 @@ public class Cat : MonoBehaviour, IInteractable
     [SerializeField, Min(1)] private int maxTables = 2; // kovulmazsa en çok kaç masa gezer
     [SerializeField] private Vector2 sitOffset = new Vector2(0.15f, -0.75f); // masanın neresinde oturur
     [SerializeField] private SpeechBubble speech;       // "Miyav!"
+
+    [Header("Besleme")]
+    [SerializeField] private Ingredient favoriteFood;   // döner eti
+    [SerializeField] private CharacterLook lookWithFood; // ağzında et olan görünüşü
+    [SerializeField] private float comeSpeed = 4f;      // çağrılınca
+    [SerializeField] private float takeDistance = 1.2f; // ustaya bu kadar yaklaşınca eti kapar
 
     public State CurrentState { get; private set; }
     public Collider2D Collider { get; private set; }    // garson kediyi bununla "görür"
@@ -35,6 +44,8 @@ public class Cat : MonoBehaviour, IInteractable
     private int tablesVisited;
     private float annoyTimer;
     private float meowTimer;
+    private PlayerCarry caller; // onu çağıran usta
+    private float lookTimer;    // ustanın yerine ne zaman tekrar bakacak
 
     private void Awake()
     {
@@ -56,8 +67,12 @@ public class Cat : MonoBehaviour, IInteractable
 
     private void Update()
     {
-        if (CurrentState != State.Annoying) return;
+        if (CurrentState == State.Annoying) Annoy();
+        else if (CurrentState == State.Coming) Come();
+    }
 
+    private void Annoy()
+    {
         annoyTimer -= Time.deltaTime;
         meowTimer -= Time.deltaTime;
         if (meowTimer <= 0f) Meow();
@@ -85,6 +100,8 @@ public class Cat : MonoBehaviour, IInteractable
     private void OnArrived()
     {
         if (CurrentState == State.Leaving) { Destroy(gameObject); return; } // kapıdan çıktı
+
+        if (CurrentState == State.Coming) return; // Come() bakıyor
 
         CurrentState = State.Annoying;
         tablesVisited++;
@@ -141,10 +158,59 @@ public class Cat : MonoBehaviour, IInteractable
         Leave(fleeSpeed);
     }
 
+    // ---------- Besleme ----------
+
+    private bool Likes(PlayerCarry carry) { return carry.Items.Count == 1 && carry.Has(favoriteFood); }
+
+    // "Pısı pısı!" Elinde sadece et varsa kedi ustaya doğru gelir (gelirse true).
+    public bool ComeTo(PlayerCarry carry)
+    {
+        if (CurrentState == State.Leaving || CurrentState == State.Coming || !Likes(carry)) return false;
+
+        StandUp();
+        caller = carry;
+        CurrentState = State.Coming;
+        lookTimer = 0f;
+        follower.Stop();
+        follower.SetSpeed(comeSpeed);
+        return true;
+    }
+
+    private void Come()
+    {
+        if (!Likes(caller)) { GoToNextTable(); return; } // et gitti: masalara döner
+        if (Vector2.Distance(transform.position, caller.transform.position) < takeDistance) { Feed(caller); return; }
+
+        // Usta yürüyebilir, o yüzden yolu arada bir yeniden bul.
+        lookTimer -= Time.deltaTime;
+        if (lookTimer > 0f) return;
+        lookTimer = 0.4f;
+        List<Vector3> path = shop.Pathfinder.FindPath(transform.position, shop.Pathfinder.NearestWalkable(caller.transform.position));
+        if (path != null && path.Count > 1) path.RemoveAt(0); // ilk nokta kendi karesi, geri dönmesin
+        follower.Follow(path);
+    }
+
+    private void Feed(PlayerCarry carry)
+    {
+        carry.Clear(); // eti kedi aldı
+        facing.SetLook(lookWithFood); // artık ağzında etle görünür
+        speech.Show("Miyam!");
+        shop.ReportFed();
+        StandUp();
+        Leave(walkSpeed); // keyfi yerinde, koşmadan çıkar
+    }
+
+    // ---------- Ustanın E tuşu ----------
+
     public float HoldTime => 0f; // tek basış yeter
 
     // Ustanın eli dolu olsa da kovabilir.
     public bool CanInteract(PlayerCarry carry) { return CurrentState != State.Leaving; }
 
-    public void Interact(PlayerCarry carry) { Shoo(carry.gameObject); }
+    public void Interact(PlayerCarry carry)
+    {
+        // Elinde sadece et varsa besler. Hazırladığı sipariş boşa gitmesin diye başka malzeme varsa kovar.
+        if (Likes(carry)) Feed(carry);
+        else Shoo(carry.gameObject);
+    }
 }

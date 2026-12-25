@@ -27,5 +27,6 @@ public enum GameSound
     BoxOpened = 22,    // güçlendirme kutusu
     UpgradeTaken = 23,
     Meow = 24,
-    Shoo = 25          // "Pışt pışt!"
+    Shoo = 25,         // "Pışt pışt!"
+    CallCat = 26       // "Pısı pısı!"
 }

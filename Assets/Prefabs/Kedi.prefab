@@ -246,6 +246,8 @@ MonoBehaviour:
   maxTables: 2
   sitOffset: {x: 0.15, y: -0.75}
   speech: {fileID: 285173690681607779}
+  favoriteFood: {fileID: 11400000, guid: 99b4c504d5536a141ab6b0d100bcdfe0, type: 2}
+  lookWithFood: {fileID: 11400000, guid: 33b383cbf7c85e444a0d1a2a5287182a, type: 2}
 --- !u!1001 &2787278685720718203
 PrefabInstance:
   m_ObjectHideFlags: 0

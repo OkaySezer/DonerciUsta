@@ -15,6 +15,7 @@ public class PlayerInteract : MonoBehaviour
 
     public event Action<IInteractable> HoldChanged; // bunu basılı tutmaya başladı (null = bıraktı)
     public event Action<IInteractable> Used;    // bir şeyi kullandı
+    public event Action<PlayerCarry> PressedNothing; // E'ye bastı ama yakında kullanacak bir şey yok (kediyi çağırma)
 
     // Çubuğun doluluğu: 0 = boş, 1 = dolu
     public float HoldProgress => target == null ? 0f : holdTimer / target.HoldTime;
@@ -49,7 +50,7 @@ public class PlayerInteract : MonoBehaviour
         SetTarget(null);
 
         IInteractable nearest = FindNearest();
-        if (nearest == null || !nearest.CanInteract(carry)) return;
+        if (nearest == null) { PressedNothing?.Invoke(carry); return; }
 
         if (nearest.HoldTime <= 0f)
         {

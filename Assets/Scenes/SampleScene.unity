@@ -654,6 +654,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1506302770}
     m_Modifications:
+    - target: {fileID: 968339177782821239, guid: 90daae3ec69378a4ab29ee2844059b17, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279969338
+      objectReference: {fileID: 0}
+    - target: {fileID: 968339177782821239, guid: 90daae3ec69378a4ab29ee2844059b17, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 3879224207664863485, guid: 90daae3ec69378a4ab29ee2844059b17, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.55
@@ -1156,6 +1164,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1444780344}
     m_Modifications:
+    - target: {fileID: 968339177782821239, guid: 90daae3ec69378a4ab29ee2844059b17, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279969338
+      objectReference: {fileID: 0}
+    - target: {fileID: 968339177782821239, guid: 90daae3ec69378a4ab29ee2844059b17, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 3879224207664863485, guid: 90daae3ec69378a4ab29ee2844059b17, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.55
@@ -2839,6 +2855,7 @@ MonoBehaviour:
   pathfinder: {fileID: 422578794}
   customers: {fileID: 1151557920}
   thieves: {fileID: 375245963}
+  player: {fileID: 1506302776}
 --- !u!4 &291762267
 Transform:
   m_ObjectHideFlags: 0
@@ -27429,7 +27446,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IngredientStation
   ingredient: {fileID: 11400000, guid: 99b4c504d5536a141ab6b0d100bcdfe0, type: 2}
-  required: {fileID: 11400000, guid: c8d808f0f9517b04ebca1f03268627c6, type: 2}
+  required: {fileID: 0}
   holdTime: 1.5
   holdUpgrade: {fileID: 11400000, guid: 80fd57d20c8d22845b538e2d0f69e6c0, type: 2}
   game: {fileID: 0}
