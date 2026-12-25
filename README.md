@@ -5,7 +5,7 @@ A top-down 2D game about running a döner shop. Prepare the orders, keep the tab
 **CSE 4213 Game Programming – Final Project** · **Track: 2D** · Unity 6.3 LTS (6000.3.30f1) · Okay Sezer
 
 - **[Download the Windows build](https://github.com/OkaySezer/DonerciUsta/releases/download/v1.0/DonerciUsta-Windows.zip)**: unzip it and run `DonerciUsta.exe`
-- **[Watch the gameplay video](https://github.com/OkaySezer/DonerciUsta/releases/download/v1.0/DonerciUsta-Gameplay.mp4)** (2:16). It was recorded before the cat and the extra ingredients were added.
+- **[Watch the gameplay video](https://github.com/OkaySezer/DonerciUsta/releases/download/v1.0/DonerciUsta-Gameplay.mp4)** (3:08). Some scenes were recorded before the extra ingredient counters were added.
 
 The in-game text is in Turkish.
 
